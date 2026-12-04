@@ -31,12 +31,15 @@ FACTBOOK_URL = "https://www.twse.com.tw/downloads/zh/about/company/factbook/2004
 WIKI_URL = "https://en.wikipedia.org/w/index.php?title=TAIEX&action=raw"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
+# Wikimedia's robot policy rejects browser-like agents from automated clients
+# (HTTP 429); it wants an agent that names the tool and a contact URL.
+WIKI_UA = "taiex-history-collector/1.0 (https://github.com/taiichiu/trading)"
 
 
-def get(url, retries=3):
+def get(url, retries=3, ua=UA):
     for attempt in range(retries):
         try:
-            with urlopen(Request(url, headers={"User-Agent": UA}), timeout=40) as r:
+            with urlopen(Request(url, headers={"User-Agent": ua}), timeout=40) as r:
                 return r.read()
         except Exception as exc:  # TWSE throttles bursts; back off and retry
             print(f"  {url}: {exc} (attempt {attempt + 1})")
@@ -106,12 +109,12 @@ def parse_wiki(text):
 
 def main():
     local = sys.argv[sys.argv.index("--local") + 1] if "--local" in sys.argv else None
-    read = lambda name, url: open(os.path.join(local, name), "rb").read() if local else get(url)
+    read = lambda name, url, ua=UA: open(os.path.join(local, name), "rb").read() if local else get(url, ua=ua)
 
     print("Fact Book 2004 (1984-2003 yearly OHLC + monthly averages)...")
     fb_yearly, fb_monthly_avg = parse_factbook(read("factbook_2004_066-067.pdf", FACTBOOK_URL))
     print("Wikipedia annual table (1966-)...")
-    wiki = parse_wiki(read("wiki_en_TAIEX.txt", WIKI_URL).decode("utf-8"))
+    wiki = parse_wiki(read("wiki_en_TAIEX.txt", WIKI_URL, WIKI_UA).decode("utf-8"))
 
     mismatch = [y for y in range(1984, 1990) if wiki.get(y) != fb_yearly[y]["close"]]
     print(f"  Wikipedia vs Fact Book year-end closes 1984-1989 mismatches: {mismatch or 'none'}")
