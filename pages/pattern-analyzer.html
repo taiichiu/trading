@@ -523,10 +523,16 @@ function setMonthlyNorm(v) {
   render();
 }
 
-function getYearsForDigit(monthlyArr, digit) {
-  const years = [];
-  monthlyArr.forEach(d => { if (d.year % 10 === digit && !years.includes(d.year)) years.push(d.year); });
-  return years.sort((a, b) => a - b);
+// Every year's weekly closes are plotted on one reference year (a leap year, so
+// 2/29 has a place): each point keeps its exact calendar date, so years overlay
+// by time of year without dropping holiday-shortened weeks.
+const REF_YEAR = 2000;
+const toRefYear = dateStr => Date.UTC(REF_YEAR, +dateStr.slice(5, 7) - 1, +dateStr.slice(8, 10));
+const fmtMonthDay = t => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+
+function getYearsForDigit(weekly, digit) {
+  return [...new Set(weekly.map(w => +w.date.slice(0, 4)))]
+    .filter(y => y % 10 === digit).sort((a, b) => a - b);
 }
 
 function renderMonthlyMode() {
@@ -534,34 +540,41 @@ function renderMonthlyMode() {
   document.getElementById('eventTable').style.display = 'none';
 
   const tc = '#64748b', gc = '#1e2533', lc = '#2a3547';
-  const monthly = (allData[monthlyIndex] && allData[monthlyIndex].monthly) || [];
-  const years = getYearsForDigit(monthly, selectedDigit);
+  const weekly = (allData[monthlyIndex] && allData[monthlyIndex].weekly) || [];
+  const years = getYearsForDigit(weekly, selectedDigit);
 
   const series = years.map((yr, i) => {
-    const raw = getMonthlyByYear(monthly, yr);
-    const data = monthlyNormalized ? normalizeToBase100(raw) : raw;
+    const pts = weekly.filter(w => w.date.startsWith(String(yr)));
+    const closes = pts.map(p => p.close);
+    const vals = monthlyNormalized ? normalizeToBase100(closes) : closes;
     return {
-      name: String(yr), type: 'line', data, smooth: 0.2, symbol: 'circle', symbolSize: 5,
-      connectNulls: false,
-      lineStyle: { color: COLORS[i % COLORS.length], width: 2 },
+      name: String(yr), type: 'line',
+      data: pts.map((p, k) => ({ value: [toRefYear(p.date), vals[k]], date: p.date })),
+      // No smoothing: a smoothed curve overshoots and draws highs/lows that never happened.
+      smooth: false, symbol: 'circle', symbolSize: 3,
+      lineStyle: { color: COLORS[i % COLORS.length], width: 1.5 },
       itemStyle: { color: COLORS[i % COLORS.length] },
     };
   });
 
   const narrow = window.innerWidth < 640;
-  const xLabels = narrow ? ['1','2','3','4','5','6','7','8','9','10','11','12'] : MONTH_LABELS;
 
   chart.setOption({
     backgroundColor: 'transparent',
+    useUTC: true,
     grid: { left: narrow ? 44 : 64, right: 12, top: 20, bottom: 40 },
     xAxis: {
-      type: 'category', data: xLabels,
-      axisLabel: { color: tc, fontSize: narrow ? 10 : 11, interval: 0 },
+      type: 'time', min: Date.UTC(REF_YEAR, 0, 1), max: Date.UTC(REF_YEAR, 11, 31),
+      splitNumber: 12,
+      axisLabel: { color: tc, fontSize: narrow ? 10 : 11, hideOverlap: true,
+        // ECharts also ticks the axis ends (1/1, 12/31): label month starts only.
+        formatter: v => { const d = new Date(v);
+          return d.getUTCDate() === 1 ? (d.getUTCMonth() + 1) + (narrow ? '' : '月') : ''; } },
       axisLine: { lineStyle: { color: lc } },
-      splitLine: { lineStyle: { color: gc, type: 'dashed' } },
+      splitLine: { show: true, lineStyle: { color: gc, type: 'dashed' } },
     },
     yAxis: {
-      scale: true, name: monthlyNormalized ? '起始月=100' : '點數',
+      scale: true, name: monthlyNormalized ? '起始週=100' : '點數',
       nameTextStyle: { color: tc, fontSize: 10 },
       axisLabel: { color: tc, fontSize: narrow ? 10 : 11,
         formatter: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v },
@@ -571,13 +584,24 @@ function renderMonthlyMode() {
     tooltip: {
       trigger: 'axis', backgroundColor: '#1a2233', borderColor: '#334155',
       textStyle: { color: '#e2e8f0', fontSize: 12 },
+      // On a time axis ECharts only passes the single closest series, so look up
+      // each visible year's weekly point within ±4 days of the hovered date.
       formatter: params => {
-        const mi = params[0].dataIndex;
-        let html = `<b>${MONTH_LABELS[mi]}</b><br/>`;
-        params.forEach(p => {
-          if (p.value == null) return;
-          const val = monthlyNormalized ? p.value + '' : p.value.toLocaleString();
-          html += `<span style="color:${p.color}">●</span> ${p.seriesName}: <b>${val}</b><br/>`;
+        const t = params[0].axisValue;
+        const legend = chart.getModel().getComponent('legend');
+        let html = `<b>${fmtMonthDay(t)} 附近</b><br/>`;
+        series.forEach((s, i) => {
+          if (legend && !legend.isSelected(s.name)) return;
+          let best = null;
+          for (const d of s.data) {
+            const dist = Math.abs(d.value[0] - t);
+            if (dist <= 4 * 86400000 && (!best || dist < best.dist)) best = { dist, d };
+          }
+          if (!best) return;
+          const v = best.d.value[1];
+          const val = monthlyNormalized ? v + '' : v.toLocaleString();
+          html += `<span style="color:${COLORS[i % COLORS.length]}">●</span> ${s.name}: <b>${val}</b> ` +
+            `<span style="color:${tc};font-size:10px">${best.d.date.slice(5).replace('-', '/')}</span><br/>`;
         });
         return html;
       }
@@ -587,9 +611,9 @@ function renderMonthlyMode() {
   }, true);
 
   document.getElementById('note').innerHTML = `
-    ※ Y軸為標準化指數（各年1月=100），可切換為原始點數<br>
-    ※ 點擊圖例可顯示/隱藏特定年份<br>
-    ※ 資料範圍：monthly 資料視所選指數而定
+    ※ 每個點＝該週最後一個交易日收盤，各年依日期對齊（同一時間點疊在一起）<br>
+    ※ Y軸為標準化指數（各年第一週收盤=100），可切換為原始點數<br>
+    ※ 點擊圖例可顯示/隱藏特定年份
   `;
 }
 

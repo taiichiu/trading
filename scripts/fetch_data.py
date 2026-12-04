@@ -3,6 +3,9 @@
 For TAIEX daily data, uses Taiwan Stock Exchange official API or yfinance as fallback.
 For monthly data and NASDAQ, uses yfinance + Stooq backfill.
 
+Every index also gets "weekly": the close of the last trading day of each week,
+which drives the yearly overlay in pages/pattern-analyzer.html.
+
 This script can run in two modes:
 - Full mode (default): Fetches all historical data (10 years for daily, all available for monthly)
 - Incremental mode (--incremental): Updates only the latest trading day
@@ -274,6 +277,17 @@ def update_daily_incremental(existing_daily, new_daily):
     return sorted(existing_dict.values(), key=lambda x: x["date"])
 
 
+def weekly_closes(daily):
+    """Last close of each Mon-Sun week. A week spanning New Year is split so
+    every calendar year keeps its own first and last weekly point."""
+    weeks = {}
+    for row in daily:
+        d = datetime.strptime(row["date"], "%Y-%m-%d").date()
+        key = (d.year, d - timedelta(days=d.weekday()))
+        weeks[key] = {"date": row["date"], "close": row["close"]}  # rows are sorted: last day wins
+    return [weeks[k] for k in sorted(weeks)]
+
+
 def build_index(name, incremental=False):
     print(f"Fetching {name}...")
 
@@ -317,6 +331,16 @@ def build_index(name, incremental=False):
     if daily:
         result["daily"] = daily
 
+    # Only TAIEX keeps daily bars in the file (size), so the US indices get
+    # their weekly closes from a full daily download that isn't stored.
+    if name == "TAIEX":
+        weekly_src = daily
+    else:
+        weekly_src = fetch_yahoo_daily(YAHOO_INDICES[name], full_history=True)
+        print(f"  yahoo daily for weekly: {len(weekly_src)} days")
+    if weekly_src:
+        result["weekly"] = weekly_closes(weekly_src)
+
     return result
 
 
@@ -351,6 +375,13 @@ def main():
             elif not new_index_data.get("daily") and existing.get("daily"):
                 # No new daily fetched — preserve existing daily history
                 new_index_data["daily"] = existing["daily"]
+
+            # Weekly: rebuild from the merged daily history when there is one
+            # (the incremental daily fetch only covers a few days)
+            if new_index_data.get("daily"):
+                new_index_data["weekly"] = weekly_closes(new_index_data["daily"])
+            elif not new_index_data.get("weekly") and existing.get("weekly"):
+                new_index_data["weekly"] = existing["weekly"]
 
             # Monthly: preserve existing if new fetch returned empty
             if not new_index_data.get("monthly") and existing.get("monthly"):
