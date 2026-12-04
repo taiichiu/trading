@@ -1,33 +1,28 @@
-name: Probe TAIEX history sources (temporary)
+name: Collect TAIEX 1967-1997 history (temporary)
 
 on:
   push:
     branches: [probe/taiex-history]
-    paths: ['probe/urls.txt', '.github/workflows/probe_taiex.yml']
+    paths: ['scripts/collect_taiex_history.py', '.github/workflows/probe_taiex.yml']
 
 jobs:
-  probe:
+  collect:
     runs-on: ubuntu-latest
     if: github.actor != 'github-actions[bot]'
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - name: Fetch candidate sources
-        run: |
-          mkdir -p probe/out
-          rm -f probe/out/_status.txt
-          while read -r name url; do
-            [ -z "$name" ] && continue
-            res=$(curl -sSL -m 40 -o "probe/out/$name" -w "%{http_code} %{content_type} %{size_download}" \
-              -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
-              -H "Accept-Language: zh-TW,zh;q=0.9,en;q=0.8" "$url" 2>&1) || res="ERR $res"
-            echo "$name $res" | tee -a probe/out/_status.txt
-            sleep 2
-          done < probe/urls.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install pdftotext
+        run: sudo apt-get install -y poppler-utils
+      - name: Collect history (TWSE FMTQIK + Fact Book + Wikipedia)
+        run: python scripts/collect_taiex_history.py
       - name: Commit results to this branch
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add probe/out
-          git commit -m "probe: raw responses" && git push
+          git add data/taiex_history.json
+          git commit -m "probe: collected data/taiex_history.json" && git push
