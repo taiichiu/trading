@@ -114,6 +114,9 @@
   <br>
   滑鼠移至K棒可查看當日 OHLCV 詳細資料。
   <br>
+  資料：1997/7 起為完整開高低收（Yahoo）；1990/1–1997/6 為證交所官方每日收盤價，
+  沒有開高低，K棒以前一日收盤→當日收盤繪製、無上下影線。
+  <br>
   <span style="color:#fbbf24;">⓵ 巴菲特指標</span>＝台股總市值 ÷ GDP × 100%。
   &gt;115% 高估、&gt;135% 顯著高估。
   目前資料為公開來源年度近似值，可在 <code style="color:#94a3b8">data/buffett.json</code> 編輯。
@@ -220,6 +223,18 @@ async function init() {
     }),
   ]);
   rawDaily = (indicesRes.TAIEX && indicesRes.TAIEX.daily) || [];
+  // TWSE publishes only the close for 1990 to mid-1997: draw those days as a
+  // previous-close-to-close body without wicks, flagged so the tooltip says so.
+  let prevClose = null;
+  for (const r of rawDaily) {
+    if (r.open == null) {
+      r.closeOnly = true;
+      r.open = prevClose ?? r.close;
+      r.high = Math.max(r.open, r.close);
+      r.low = Math.min(r.open, r.close);
+    }
+    prevClose = r.close;
+  }
   buffettData = buffettRes;
   fearGreedData = (fearGreedRes && fearGreedRes.data && fearGreedRes.data.length) ? fearGreedRes : null;
   celestial = celestialRes;
@@ -606,6 +621,7 @@ function aggregate(daily, tf) {
       high: highs.length ? Math.max(...highs) : null,
       low:  lows.length  ? Math.min(...lows)  : null,
       volume: rows.reduce((s, r) => s + (r.volume || 0), 0),
+      closeOnly: rows.some(r => r.closeOnly),
     });
   });
   return out;
@@ -789,10 +805,14 @@ function renderChart() {
             `<span style="color:${tc};font-size:10px">(美股 ${fg.date} 收盤)</span>`;
         }
 
-        return `<b>${dateLabel}</b> <span style="color:${tc};font-size:10px">(${tfLabel})</span><br/>` +
-          `<span style="color:${tc}">開</span> ${fmt(d.open)}　` +
-          `<span style="color:${tc}">高</span> ${fmt(d.high)}<br/>` +
-          `<span style="color:${tc}">低</span> ${fmt(d.low)}　` +
+        // Close-only bars: open/high/low were filled from closes for drawing, not real data.
+        const ohl = v => (d.closeOnly ? '—' : fmt(v));
+        const closeOnlyNote = d.closeOnly
+          ? ` <span style="color:${tc};font-size:10px">僅收盤價（漲跌較前期收盤）</span>` : '';
+        return `<b>${dateLabel}</b> <span style="color:${tc};font-size:10px">(${tfLabel})</span>${closeOnlyNote}<br/>` +
+          `<span style="color:${tc}">開</span> ${ohl(d.open)}　` +
+          `<span style="color:${tc}">高</span> ${ohl(d.high)}<br/>` +
+          `<span style="color:${tc}">低</span> ${ohl(d.low)}　` +
           `<span style="color:${tc}">收</span> <b style="color:${chgColor}">${fmt(d.close)}</b><br/>` +
           `<span style="color:${tc}">漲跌</span> <span style="color:${chgColor}">${sign}${fmt(chg)} (${sign}${chgPct.toFixed(2)}%)</span><br/>` +
           `<span style="color:${tc}">量</span> ${fmtVol(d.volume)}` + extra;

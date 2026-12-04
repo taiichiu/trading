@@ -34,6 +34,8 @@ YAHOO_INDICES = {
     "SOX": "^SOX",   # PHLX Semiconductor Sector Index (費城半導體指數)
 }
 
+TAIEX_HISTORY_FILE = "data/taiex_history.json"
+
 # Stooq CSV symbols tried in order. Whichever returns the most monthly rows wins.
 STOOQ_CANDIDATES = {
     "TAIEX": ["^twse"],
@@ -288,6 +290,39 @@ def weekly_closes(daily):
     return [weeks[k] for k in sorted(weeks)]
 
 
+def merge_taiex_history(index_data, history):
+    """Extend TAIEX back before Yahoo's daily series with data/taiex_history.json
+    (see scripts/collect_taiex_history.py): close-only daily bars from 1990,
+    month-end closes derived from them, year-end closes from 1967 and the
+    1984-1989 monthly averages. Rows already present always win."""
+    daily = index_data.get("daily", [])
+    have_days = {r["date"] for r in daily}
+    daily += [{"date": r["date"], "open": None, "high": None, "low": None,
+               "close": r["close"], "volume": None}
+              for r in history["daily"] if r["date"] not in have_days]
+    daily.sort(key=lambda r: r["date"])
+    index_data["daily"] = daily
+
+    month_end = {}
+    for r in history["daily"]:  # sorted by date, so the last day of each month wins
+        month_end[(int(r["date"][:4]), int(r["date"][5:7]))] = r["close"]
+    monthly = index_data.get("monthly", [])
+    have_months = {(m["year"], m["month"]) for m in monthly}
+    monthly += [{"year": y, "month": m, "close": c}
+                for (y, m), c in month_end.items() if (y, m) not in have_months]
+    monthly.sort(key=lambda m: (m["year"], m["month"]))
+    index_data["monthly"] = monthly
+
+    annual = build_annual(monthly)
+    have_years = {a["year"] for a in annual}
+    annual += [{"year": a["year"], "close": a["close"]}
+               for a in history["annual"] if a["year"] not in have_years]
+    index_data["annual"] = sorted(annual, key=lambda a: a["year"])
+
+    index_data["monthly_avg"] = history["monthly_avg"]
+    index_data["weekly"] = weekly_closes(daily)
+
+
 def build_index(name, incremental=False):
     print(f"Fetching {name}...")
 
@@ -390,6 +425,10 @@ def main():
             # Annual: preserve existing if new fetch returned empty
             if not new_index_data.get("annual") and existing.get("annual"):
                 new_index_data["annual"] = existing["annual"]
+
+        if name == "TAIEX" and os.path.exists(TAIEX_HISTORY_FILE):
+            with open(TAIEX_HISTORY_FILE, encoding="utf-8") as f:
+                merge_taiex_history(new_index_data, json.load(f))
 
         data[name] = new_index_data
 

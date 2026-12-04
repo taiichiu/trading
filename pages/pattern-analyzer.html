@@ -530,29 +530,35 @@ const REF_YEAR = 2000;
 const toRefYear = dateStr => Date.UTC(REF_YEAR, +dateStr.slice(5, 7) - 1, +dateStr.slice(8, 10));
 const fmtMonthDay = t => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 
-function getYearsForDigit(weekly, digit) {
-  return [...new Set(weekly.map(w => +w.date.slice(0, 4)))]
-    .filter(y => y % 10 === digit).sort((a, b) => a - b);
-}
-
 function renderMonthlyMode() {
   document.getElementById('stats').style.display = 'none';
   document.getElementById('eventTable').style.display = 'none';
 
   const tc = '#64748b', gc = '#1e2533', lc = '#2a3547';
-  const weekly = (allData[monthlyIndex] && allData[monthlyIndex].weekly) || [];
-  const years = getYearsForDigit(weekly, selectedDigit);
+  const idx = allData[monthlyIndex] || {};
+  const weekly = idx.weekly || [];
+  const monthlyAvg = idx.monthly_avg || [];
+  const weeklyYears = new Set(weekly.map(w => +w.date.slice(0, 4)));
+  // Years with no weekly data but Fact Book monthly averages (TAIEX 1984-1989) draw dashed.
+  const years = [...new Set([...weeklyYears, ...monthlyAvg.map(m => m.year)])]
+    .filter(y => y % 10 === selectedDigit).sort((a, b) => a - b);
+  const isAvgYear = yr => !weeklyYears.has(yr);
+  const tolDays = years.map(yr => (isAvgYear(yr) ? 16 : 4));
 
   const series = years.map((yr, i) => {
-    const pts = weekly.filter(w => w.date.startsWith(String(yr)));
+    const avg = isAvgYear(yr);
+    const pts = avg
+      ? monthlyAvg.filter(m => m.year === yr)
+          .map(m => ({ date: `${yr}-${String(m.month).padStart(2, '0')}-15`, close: m.avg }))
+      : weekly.filter(w => w.date.startsWith(String(yr)));
     const closes = pts.map(p => p.close);
     const vals = monthlyNormalized ? normalizeToBase100(closes) : closes;
     return {
-      name: String(yr), type: 'line',
-      data: pts.map((p, k) => ({ value: [toRefYear(p.date), vals[k]], date: p.date })),
+      name: avg ? `${yr}(月均)` : String(yr), type: 'line',
+      data: pts.map((p, k) => ({ value: [toRefYear(p.date), vals[k]], date: p.date, avg })),
       // No smoothing: a smoothed curve overshoots and draws highs/lows that never happened.
       smooth: false, symbol: 'circle', symbolSize: 3,
-      lineStyle: { color: COLORS[i % COLORS.length], width: 1.5 },
+      lineStyle: { color: COLORS[i % COLORS.length], width: 1.5, type: avg ? 'dashed' : 'solid' },
       itemStyle: { color: COLORS[i % COLORS.length] },
     };
   });
@@ -585,7 +591,7 @@ function renderMonthlyMode() {
       trigger: 'axis', backgroundColor: '#1a2233', borderColor: '#334155',
       textStyle: { color: '#e2e8f0', fontSize: 12 },
       // On a time axis ECharts only passes the single closest series, so look up
-      // each visible year's weekly point within ±4 days of the hovered date.
+      // each visible year's point near the hovered date (±4 days weekly, ±16 monthly avg).
       formatter: params => {
         const t = params[0].axisValue;
         const legend = chart.getModel().getComponent('legend');
@@ -595,13 +601,14 @@ function renderMonthlyMode() {
           let best = null;
           for (const d of s.data) {
             const dist = Math.abs(d.value[0] - t);
-            if (dist <= 4 * 86400000 && (!best || dist < best.dist)) best = { dist, d };
+            if (dist <= tolDays[i] * 86400000 && (!best || dist < best.dist)) best = { dist, d };
           }
           if (!best) return;
           const v = best.d.value[1];
           const val = monthlyNormalized ? v + '' : v.toLocaleString();
+          const when = best.d.avg ? `${+best.d.date.slice(5, 7)}月均` : best.d.date.slice(5).replace('-', '/');
           html += `<span style="color:${COLORS[i % COLORS.length]}">●</span> ${s.name}: <b>${val}</b> ` +
-            `<span style="color:${tc};font-size:10px">${best.d.date.slice(5).replace('-', '/')}</span><br/>`;
+            `<span style="color:${tc};font-size:10px">${when}</span><br/>`;
         });
         return html;
       }
@@ -612,6 +619,7 @@ function renderMonthlyMode() {
 
   document.getElementById('note').innerHTML = `
     ※ 每個點＝該週最後一個交易日收盤，各年依日期對齊（同一時間點疊在一起）<br>
+    ※ 虛線「(月均)」＝該年只有月平均指數（台股 1984–1989，證交所 Fact Book），1990 年起為週收盤<br>
     ※ Y軸為標準化指數（各年第一週收盤=100），可切換為原始點數<br>
     ※ 點擊圖例可顯示/隱藏特定年份
   `;
