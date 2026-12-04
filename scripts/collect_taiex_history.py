@@ -84,7 +84,7 @@ def parse_factbook(pdf_bytes):
         f.flush()
         text = subprocess.run(["pdftotext", "-layout", f.name, "-"],
                               capture_output=True, text=True, check=True).stdout
-    left, right = text.split("\n066", 1)
+    left, right = text.split("\f")[:2]  # pdftotext separates pages with a form feed
     years = [int(y) for y in re.findall(r"^\s*(19[89]\d|200\d)\s", left, re.M)]
     nums = lambda line: [num(s) for s in re.findall(r"[\d,]+\.\d\d", line)]
     left_rows = [nums(l) for l in left.splitlines() if re.match(r"^\s*(19[89]\d|200\d)\s", l)]
