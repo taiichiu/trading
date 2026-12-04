@@ -670,7 +670,8 @@ function renderDecadeMode() {
       splitLine: { lineStyle: { color: gc, type: 'dashed' } },
     },
     yAxis: {
-      type: decadeScale, logBase: 10,
+      // ECharts calls a linear axis 'value'; 'linear' is not a valid type and breaks the chart.
+      type: decadeScale === 'log' ? 'log' : 'value', logBase: 10,
       name: decadeScale === 'log' ? '起始=100（對數）' : '起始=100',
       nameTextStyle: { color: tc, fontSize: 10 },
       axisLabel: { color: tc, fontSize: narrow ? 10 : 11, formatter: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v },
