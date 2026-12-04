@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<!--[if IE 7]> <html lang="en" class="ie ie7"> <![endif]-->
+<!--[if IE 8]> <html lang="en" class="ie ie8"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9"> <![endif]-->
+<!--[if gt IE 8]><!--> <html lang="en"> <!--<![endif]-->
+  <head>
+    <!--[if lte ie 8]><script type="text/javascript" src="/fanstatic/vendor/:version:2026-07-23T14:00:45.95/html5.min.js"></script><![endif]-->
+<link rel="stylesheet" type="text/css" href="/fanstatic/vendor/:version:2026-07-23T14:00:45.95/select2/select2.min.css" />
+<link rel="stylesheet" type="text/css" href="/fanstatic/css/:version:2026-07-23T14:00:34.10/main.min.css" />
+<link rel="stylesheet" type="text/css" href="/fanstatic/vendor/:version:2026-07-23T14:00:45.95/font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="/fanstatic/ckanext-harvest/:version:2025-07-03T15:19:12.32/styles/harvest.css" />
+<link rel="stylesheet" type="text/css" href="/fanstatic/pages/:version:2019-12-06T21:21:29.29/:bundle:css/medium-editor.css;css/bootstrap.css" />
+
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-143517478-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'UA-143517478-1');
+
+      // i18n for javascript
+      var chart_title = "Number of Datasets in Groups";
+      var series_name = "Number of Datasets";
+
+      var description_null = "Description can not be blank";
+      var review_success = "Review Success";
+      var submit_success = "Submit Success";
+      var greater_than_zero = "Point must be an integer greater than 0";
+      var name_null = "Name can not be blank";
+      var content_null = "Content can not be blank";
+      var enter_int = "Please enter a positive integer"
+
+      var buyDesc = "Buy: ";
+      var earnDesc = "Earn: ";
+      var dataset = "Dataset";
+      var Adjust = "System maneger adjust point";
+      var Apply = "Apply for point" + "Approved";
+      var NotApply = "Apply for point" + "Not approved";
+
+      var Regular = "RegularUpdate";
+      var Irregular = "IrregularUpdate";
+      var Payable = "Payable";
+      var Private = "Applicaiton Required";
+      var NeedAgree = "Need authorization agreement";
+    </script>
+
+    <meta charset="utf-8" />
+      <meta name="generator" content="ckan 2.7.6" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>發行量加權股價指數歷史資料 - 發行量加權股價指數歷史資料 - 國網中心資料集平台</title>
+
+    
+    
+    <link rel="shortcut icon" href="/base/images/most.ico" />
+    
+
+    <!--[if IE]>
+    <script src="/classList.min.js"></script>
+    <![endif]-->
+
+    
+    
+    
+    
+
+    
+      
+    
+
+    
+    
+
+
+
+    
+      
+      
+    
+  
+  <meta property="og:title" content="發行量加權股價指數歷史資料 - 發行量加權股價指數歷史資料 - 國網中心資料集平台">
+  <meta property="og:description" content="發行量加權股價指數歷史資料 (臺灣證券交易所)">
+
+    
+
+    <link rel="stylesheet" href="/base/css/GIS_extend.css" />
+
+  </head>
+
+  
+  <body data-site-root="https://scidm.nchc.org.tw/" data-locale-root="https://scidm.nchc.org.tw/en/" >
+
+    
+    <div class="hide"><a href="#content">Skip to content</a></div>
+  
+
+  
+    
+
+  <header class="account-masthead">
+    <div class="container container-top">
+      
+        
+          <nav class="account not-authed">
+            <ul class="unstyled">
+              
+              
+              <li class="login"><a href="/en/user/login_by_sso">Log in</a></li>
+              
+                <li class="register"><a href="/en/user/register">Register</a></li>
+              
+              
+            </ul>
+          </nav>
+        
+        
+        <div class="account">
+          <style>
+            .lang-header > a > img{
+              width: 22px;
+              height: 22px;
+              opacity: 0.4;
+            }
+            .lang-header >.active > img{
+              opacity: 1;
+            }
+          </style>
+          <ul class="unstyled">
+            
+            <li class="lang-header">
+              <a href="/zh_TW/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39"
+              >
+                <img src="/nchc/images/lang/zh_TW.svg" alt=""/>
+              </a>
+            </li>
+            <li class="lang-header">
+              <a href="/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39"
+              class="active">
+                <img src="/nchc/images/lang/en.svg" alt=""/>
+              </a>
+            </li>
+            <li class="lang-header">
+              <a href="/ja/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39"
+              >
+                <img src="/nchc/images/lang/ja.svg" alt=""/>
+              </a>
+            </li>
+          </ul>
+        </div>
+      
+    </div>
+  </header>
+
+<header class="navbar navbar-static-top masthead">
+  
+    
+  
+  <div class="container container-maimenu">
+    <button data-target=".nav-collapse" data-toggle="collapse" class="btn btn-navbar" type="button">
+      <span class="fa-bar"></span>
+      <span class="fa-bar"></span>
+      <span class="fa-bar"></span>
+    </button>
+    
+    <hgroup class="header-image pull-left">
+
+      
+        
+          <a class="logo" href="/en/"><img style="margin-top: -12px;" src="/uploads/admin/2023-08-02-011347.0089962020-01-21-022635.341909logo.s.png" alt="國網中心資料集平台" title="國網中心資料集平台" /></a>
+        
+      
+
+    </hgroup>
+
+    <div class="nav-collapse collapse">
+      
+        <nav class="section navigation">
+          <ul class="nav nav-pills">
+            
+              
+                
+                
+                  <li class="dropdown">
+                    <a class="dropdown-toggle" href="#" data-toggle="dropdown">
+                      menuData<span class="gs_caret"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/dataset">Datasets</a></li>
+                        
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/organization">Organizations</a></li>
+                        
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/group">Groups</a></li>
+                        
+                      
+                    </ul>
+                  </li>
+                
+              
+                
+                
+                  
+                    <li>
+                      <a href="/en/group?group_class=prj">featureDataset</a>
+                    </li>
+                  
+                
+              
+                
+                
+                  
+                    <li>
+                      <a href="/en/user_contact">Contact us</a>
+                    </li>
+                  
+                
+              
+                
+                
+                  <li class="dropdown">
+                    <a class="dropdown-toggle" href="#" data-toggle="dropdown">
+                      manual<span class="gs_caret"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/pages/gb-001">declare</a></li>
+                        
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/pages/pg002">userManual</a></li>
+                        
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/pages/ds-upload-download">DataMarketClient</a></li>
+                        
+                      
+                    </ul>
+                  </li>
+                
+              
+                
+                
+                  <li class="dropdown">
+                    <a class="dropdown-toggle" href="#" data-toggle="dropdown">
+                      About<span class="gs_caret"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/pages/nchc-acknowledge">Acknowledge</a></li>
+                        
+                      
+                        
+                          <li><a class="dropdown-item" href="/en/about">About</a></li>
+                        
+                      
+                    </ul>
+                  </li>
+                
+              
+                
+                
+                  
+                    <li>
+                      <a href="/en/showcase">Showcases</a>
+                    </li>
+                  
+                
+              
+            
+          </ul>
+        </nav>
+        <style>
+          .gs_caret {
+              display: inline-block;
+              margin-left: 0.255em;
+              vertical-align: 0.255em;
+              content: '';
+              border-top: 0.3em solid;
+              border-right: 0.3em solid transparent;
+              border-bottom: 0;
+              border-left: 0.3em solid transparent;
+           }
+          .dropdown-toggle:after {
+              display: inline-block;
+              content: '';
+          }
+          .navbar .nav > li > .dropdown-menu:before {
+              border-bottom: none;
+          }
+          .navbar .nav > li > .dropdown-menu:after {
+              border-bottom: none;
+          }
+        </style>
+      
+
+      
+        <form class="section site-search simple-input" action="/en/dataset" method="get">
+          <div class="field">
+            <label for="field-sitewide-search">Search Datasets</label>
+            <input id="field-sitewide-search" type="text" name="q" placeholder="Search" />
+            <button class="btn-search" type="submit"><i class="icon-search"></i></button>
+          </div>
+        </form>
+      
+
+    </div>
+  </div>
+</header>
+
+  
+    <div role="main">
+      <div id="content" class="container">
+        
+          
+            <div class="flash-messages">
+              
+                
+              
+            </div>
+          
+
+          
+            <div class="toolbar">
+              
+                
+                  <ol class="breadcrumb">
+                    
+<li class="home"><a href="/en/"><img src="/base/images/scidm-breadcrumb.png" alt="圖片說明"><span> Home</span></a></li>
+                    
+  
+  
+    
+    
+      
+      <li><a href="/en/organization">Organizations</a></li>
+      <li><a href="/en/organization/nchc-clean-data">NCHC-國網洞見（整合開放資料）</a></li>
+    
+    <li><a href="/en/dataset/best_wish11755">發行量加權股價指數歷史資料</a></li>
+  
+
+  <li class="active"><a href="">發行量加權股價指數歷史資料</a></li>
+
+                  </ol>
+                
+              
+            </div>
+          
+
+          <div class="row wrapper">
+
+            
+            
+  
+    <section class="module module-resource">
+      
+      <div class="module-content">
+        <div class="actions">
+          
+          <ul>
+            
+  
+            
+
+            
+  
+  
+  <ul class="dropdown-menu">
+    <li>
+      <div class="dropdown-item">
+        <a href="/user/my_favourites">請先新增書籤</a>
+      </div>
+    </li>
+  </ul>
+  
+
+
+            
+            
+  
+
+          </ul>
+          
+        </div>
+        
+          <h1 class="page-heading">發行量加權股價指數歷史資料</h1>
+          
+          <div class="prose notes" property="rdfs:label">
+            
+            
+              <h3>From the dataset abstract</h3>
+              <blockquote>發行量加權股價指數歷史資料 (臺灣證券交易所)</blockquote>
+              <p>Source: <a href="/en/dataset/best_wish11755">發行量加權股價指數歷史資料</a>
+            
+          </div>
+        
+      </div>
+      
+      
+        
+          
+          
+
+  <ul class="nav nav-tabs nav-tabs-plain" >
+    
+
+  
+  
+  	
+    
+
+
+  
+
+
+<li class="active" data-id="d0beab19-bc53-4a84-910d-46dfc728571c">
+
+  <a href="/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39?view_id=d0beab19-bc53-4a84-910d-46dfc728571c" data-id="d0beab19-bc53-4a84-910d-46dfc728571c">
+    <i class="fa icon fa-table"></i>
+    資料瀏覽器
+  </a>
+</li>
+  
+  	
+    
+
+
+  
+
+
+<li data-id="3372c32c-c7ed-485b-9a83-fefcb838d5f9">
+
+  <a href="/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39?view_id=3372c32c-c7ed-485b-9a83-fefcb838d5f9" data-id="3372c32c-c7ed-485b-9a83-fefcb838d5f9">
+    <i class="fa icon fa-table"></i>
+    表格
+  </a>
+</li>
+  
+</ul>
+
+        
+        <div class="module-content">
+          
+            <div class="resource-view">
+              
+            </div>
+          
+        </div>
+      
+      
+      
+    </section>
+  
+
+
+            
+              <div class="primary span9">
+                
+                
+  
+  
+    <section class="module">
+      
+  
+  
+      <div class="module-content">
+        <h2>Additional Information</h2>
+        <table class="table table-striped table-bordered table-condensed" data-module="table-toggle-more">
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Data last updated</th>
+              <td>October 25, 2019</td>
+            </tr>
+            <tr>
+              <th scope="row">Metadata last updated</th>
+              <td>October 25, 2019</td>
+            </tr>
+            <tr>
+              <th scope="row">Created</th>
+              <td>October 25, 2019</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Format</th>
+              <td>text/csv</td>
+            </tr>
+            <tr>
+              <th scope="row">License</th>
+              <td>
+
+
+  
+    
+      No License Provided
+    
+  
+</td>
+            </tr>
+
+            
+              
+                <tr class="toggle-more"><th scope="row">created</th><td>over 7 years ago</td></tr>
+              
+            
+              
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">format</th><td>CSV</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">has views</th><td>True</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">id</th><td>9574481b-f0c3-4d06-aac3-398554574a39</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">last modified</th><td>over 7 years ago</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">md5</th><td>c93f2c08dc057c04e2fda60abb1ca31d</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">mimetype</th><td>text/csv</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">on same domain</th><td>True</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">package id</th><td>313ccbd2-cf89-4aee-9f0c-fe913f12f8b0</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">proxy url</th><td>https://scidm.nchc.org.tw/en/dataset/313ccbd2-cf89-4aee-9f0c-fe913f12f8b0/resource/9574481b-f0c3-4d06-aac3-398554574a39/nchcproxy/%E7%99%BC%E8%A1%8C%E9%87%8F%E5%8A%A0%E6%AC%8A%E8%82%A1%E5%83%B9%E6%8C%87%E6%95%B8%E6%AD%B7%E5%8F%B2%E8%B3%87%E6%96%99</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">revision id</th><td>f901bae3-796e-45d0-88e2-f7c3746b9241</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">sha256</th><td>5c4fc794e3829d872d85a64809938eb2e521c0166707274e952d99194c55463e</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">size</th><td>1 KiB</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">state</th><td>active</td></tr>
+              
+            
+              
+                <tr class="toggle-more"><th scope="row">url type</th><td>upload</td></tr>
+              
+            
+          </tbody>
+        </table>
+      </div>
+      
+
+    </section>
+  
+
+
+  
+      <link href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.1.0/css/swiper.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.1.0/js/swiper.min.js"></script>
+
+  <style>
+    html, body {
+      position: relative;
+      height: 100%;
+    }
+    body {
+      background: #eee;
+      font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      color:#000;
+      margin: 0;
+      padding: 0;
+    }
+    .swiper-container {
+      width: 100%;
+      height: 100%;
+    }
+    .swiper-slide {
+      text-align: left;
+      font-size: 18px;
+      background: #fff;
+
+      /* Center slide text vertically */
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-box-pack: center;
+      -ms-flex-pack: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+
+    .swiper-button-prev, .swiper-container-rtl .swiper-button-next {
+      background-color: #dedede;
+      border-radius: 50px;
+      height: 30px;
+      width: 30px;
+    }
+
+    .swiper-button-next, .swiper-button-prev {
+      position: absolute;
+      top: 50%;
+      width: 17px;
+      height: 25px;
+      margin-top: -22px;
+      z-index: 10;
+      cursor: pointer;
+      background-size: 17px 17px;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #fff;
+      border-radius: 50px;
+      height: 30px;
+      width: 30px;
+      box-shadow: 3px 3px 6px #a9a9a9;
+
+    }
+    .swiper-button-next {right:0px;}
+    .swiper-button-prev {left:0px;}
+  </style>
+  
+  
+  <hr size="8px" align="center" width="100%">
+  <p>推薦資料集：</p><br>
+  <div class="swiper-container">
+    <div class="swiper-wrapper" >
+      
+        <div class="swiper-slide swiper-slideGS">
+          <div class="item card-itemGS">
+            <div class="col-12 col-md-4">
+              <div class="card mb-2">
+                
+
+
+
+
+
+
+
+  <li class="dataset-item" }}">
+    
+      <div class="dataset-content">
+        
+          <h3 class="dataset-heading">
+            
+              
+            
+            
+              <p>
+              <a href="/en/dataset/best_wish132329">臺北市糖尿病共照網醫事機構名單</a>
+              </p>
+            
+          </h3>
+        
+        
+          <div class="label-boxGS">
+            <span class="paidTxt">Payment instrument</span>
+            <span class="label label-Blue" title="">
+              
+                Free
+              
+            </span>
+          </div>
+          <div class="label-boxGS">
+			<span class="paidTxt">Update frequency</span>
+            <span class="label label-Green" title="">
+              
+                Irregular
+              
+            </span>
+		  </div>
+        
+        
+          <div class="dataset-item-sub dataset-item-sub-recommendGS">
+            
+              臺北市糖尿病共照網醫事機構名單
+            
+          </div>
+        
+      </div>
+      
+        
+      
+    
+  </li>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="swiper-slide swiper-slideGS">
+          <div class="item card-itemGS">
+            <div class="col-12 col-md-4">
+              <div class="card mb-2">
+                
+
+
+
+
+
+
+
+  <li class="dataset-item" }}">
+    
+      <div class="dataset-content">
+        
+          <h3 class="dataset-heading">
+            
+              
+            
+            
+              <p>
+              <a href="/en/dataset/insight_test_24149">insight_test_24149</a>
+              </p>
+            
+          </h3>
+        
+        
+          <div class="label-boxGS">
+            <span class="paidTxt">Payment instrument</span>
+            <span class="label label-Blue" title="">
+              
+                Free
+              
+            </span>
+          </div>
+          <div class="label-boxGS">
+			<span class="paidTxt">Update frequency</span>
+            <span class="label label-Green" title="">
+              
+                Irregular
+              
+            </span>
+		  </div>
+        
+        
+          <div class="dataset-item-sub dataset-item-sub-recommendGS">
+            
+          </div>
+        
+      </div>
+      
+        
+      
+    
+  </li>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="swiper-slide swiper-slideGS">
+          <div class="item card-itemGS">
+            <div class="col-12 col-md-4">
+              <div class="card mb-2">
+                
+
+
+
+
+
+
+
+  <li class="dataset-item" }}">
+    
+      <div class="dataset-content">
+        
+          <h3 class="dataset-heading">
+            
+              
+            
+            
+              <p>
+              <a href="/en/dataset/sn_44-2019">水情監測歷史影像資料集 -2019 土城抽水站固定鏡頭</a>
+              </p>
+            
+          </h3>
+        
+        
+          <div class="label-boxGS">
+            <span class="paidTxt">Payment instrument</span>
+            <span class="label label-Blue" title="">
+              
+                Free
+              
+            </span>
+          </div>
+          <div class="label-boxGS">
+			<span class="paidTxt">Update frequency</span>
+            <span class="label label-Green" title="">
+              
+                Irregular
+              
+            </span>
+		  </div>
+        
+        
+          <div class="dataset-item-sub dataset-item-sub-recommendGS">
+            
+              本資料集彙整監測站 - 土城抽水站固定鏡頭，2019年度每日歷史影像檔(.jpg)封裝之壓縮檔。 檔名說明: 年度_月_日_測站名稱.zip
+全台目前現有監測影像共有1089組監視影像歷史紀錄，監測重要河川、橋梁、堰壩等水利設施，以及易淹水地區，並全年不間斷監測並儲存資料。
+            
+          </div>
+        
+      </div>
+      
+        
+      
+    
+  </li>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="swiper-slide swiper-slideGS">
+          <div class="item card-itemGS">
+            <div class="col-12 col-md-4">
+              <div class="card mb-2">
+                
+
+
+
+
+
+
+
+  <li class="dataset-item" }}">
+    
+      <div class="dataset-content">
+        
+          <h3 class="dataset-heading">
+            
+              
+            
+            
+              <p>
+              <a href="/en/dataset/sn_60-2019">水情監測歷史影像資料集 -2019 石岡壩站一號鏡頭</a>
+              </p>
+            
+          </h3>
+        
+        
+          <div class="label-boxGS">
+            <span class="paidTxt">Payment instrument</span>
+            <span class="label label-Blue" title="">
+              
+                Free
+              
+            </span>
+          </div>
+          <div class="label-boxGS">
+			<span class="paidTxt">Update frequency</span>
+            <span class="label label-Green" title="">
+              
+                Irregular
+              
+            </span>
+		  </div>
+        
+        
+          <div class="dataset-item-sub dataset-item-sub-recommendGS">
+            
+              本資料集彙整監測站 - 石岡壩站一號鏡頭，2019年度每日歷史影像檔(.jpg)封裝之壓縮檔。 檔名說明: 年度_月_日_測站名稱.zip
+全台目前現有監測影像共有1089組監視影像歷史紀錄，監測重要河川、橋梁、堰壩等水利設施，以及易淹水地區，並全年不間斷監測並儲存資料。
+            
+          </div>
+        
+      </div>
+      
+        
+      
+    
+  </li>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="swiper-slide swiper-slideGS">
+          <div class="item card-itemGS">
+            <div class="col-12 col-md-4">
+              <div class="card mb-2">
+                
+
+
+
+
+
+
+
+  <li class="dataset-item" }}">
+    
+      <div class="dataset-content">
+        
+          <h3 class="dataset-heading">
+            
+              
+            
+            
+              <p>
+              <a href="/en/dataset/best_wish16380">育成電子報</a>
+              </p>
+            
+          </h3>
+        
+        
+          <div class="label-boxGS">
+            <span class="paidTxt">Payment instrument</span>
+            <span class="label label-Blue" title="">
+              
+                Free
+              
+            </span>
+          </div>
+          <div class="label-boxGS">
+			<span class="paidTxt">Update frequency</span>
+            <span class="label label-Green" title="">
+              
+                Irregular
+              
+            </span>
+		  </div>
+        
+        
+          <div class="dataset-item-sub dataset-item-sub-recommendGS">
+            
+              育成加速卓越計畫每月發行之電子報
+            
+          </div>
+        
+      </div>
+      
+        
+      
+    
+  </li>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      
+    </div>
+    <div class="swiper-button-next"></div>
+    <div class="swiper-button-prev"></div>
+  </div>
+  
+
+  <script>
+    var swiper = new Swiper('.swiper-container', {
+      slidesPerView: 3,
+      spaceBetween: 10,
+      slidesPerGroup: 3,
+      loop: false,
+      loopFillGroupWithBlank: true,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+    });
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+              </div>
+            
+
+            
+              <aside class="secondary span3">
+                
+                
+
+  
+    
+
+
+  
+    <section class="module module-narrow resources">
+      
+        
+          <h2 class="module-heading"><i class="fa fa-files-o"></i> Resources</h2>
+        
+        
+          <ul class="unstyled nav nav-simple">
+            
+              <li class="nav-item active">
+                <a class=" active" href="/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39?inner_span=True"><span>發行量加權股價指數歷史資料</span></a>
+              </li>
+            
+              <li class="nav-item">
+                <a class=" active" href="/en/dataset/best_wish11755/resource/cd2d7423-ecb5-4256-9a2a-606ad789b494?inner_span=True"><span>發行量加權股價指數歷史資料_nchc_revise</span></a>
+              </li>
+            
+          </ul>
+        
+      
+    </section>
+  
+
+  
+
+  
+    
+
+  <section class="module module-narrow social">
+    
+      <h2 class="module-heading"><i class="fa fa-medium fa-share-square-o"></i> Social</h2>
+    
+    
+      <ul class="nav nav-simple">
+        <li class="nav-item"><a href="https://plus.google.com/share?url=https://scidm.nchc.org.tw/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" target="_blank"><i class="fa fa-google-plus-square"></i> Google+</a></li>
+        <li class="nav-item"><a href="https://twitter.com/share?url=https://scidm.nchc.org.tw/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" target="_blank"><i class="fa fa-twitter-square"></i> Twitter</a></li>
+        <li class="nav-item"><a href="https://www.facebook.com/sharer.php?u=https://scidm.nchc.org.tw/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" target="_blank"><i class="fa fa-facebook-square"></i> Facebook</a></li>
+      </ul>
+    
+  </section>
+
+  
+
+              </aside>
+            
+          </div>
+        
+      </div>
+    </div>
+  
+    <footer class="site-footer">
+  <div class="container">
+    
+    <div class="row">
+      <div class="span8 footer-links">
+        
+          <ul class="unstyled">
+            
+              <li><a href="/en/about">About 國網中心資料集平台</a></li>
+              <li><a href="https://www.nchc.org.tw/Page?itemid=88&mid=150">Privacy Policy Notice</a></li>
+            
+          </ul>
+          <!-- ul class="unstyled">
+            
+              <li><a href="http://www.opendefinition.org/okd/"><img src="/base/images/od_80x15_blue.png"></a></li>
+            
+          </ul -->
+          <a href="http://www.nchc.org.tw" target="_new"><img src="/base/images/nchc-logo.png" lalt="NCHC_LOGO"></img></a>
+        
+      </div>
+      <div class="span4 attribution">
+        
+          <!-- p><strong>Powered by</strong> <a class="hide-text ckan-footer-logo" href="http://ckan.org">CKAN</a></p>
+          <ul class="unstyled">
+              <li><a href="http://www.ckan.org/">CKAN Association</a></li>
+              
+              <li><a href="http://docs.ckan.org/en/2.7/api/">CKAN API</a></li>
+          </ul-->
+        
+        
+          
+<form class="form-inline form-select lang-select" action="/en/util/redirect" data-module="select-switch" method="POST">
+  <label for="field-lang-select">Language</label>
+  <select id="field-lang-select" name="url" data-module="autocomplete" data-module-dropdown-class="lang-dropdown" data-module-container-class="lang-container">
+    
+      <option value="/zh_TW/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" >
+        中文 (繁體, 台灣)
+      </option>
+    
+      <option value="/en/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" selected="selected">
+        English
+      </option>
+    
+      <option value="/ja/dataset/best_wish11755/resource/9574481b-f0c3-4d06-aac3-398554574a39" >
+        日本語
+      </option>
+    
+  </select>
+  <button class="btn js-hide" type="submit">Go</button>
+</form>
+        
+      </div>
+    </div>
+    
+  </div>
+
+  
+    
+  
+</footer>
+  
+    
+    
+    
+    
+  
+    
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script>
+        
+
+        function LoadBCRecord(){
+            $('#check_verify').empty();
+            $('#loading').show();
+            $.ajax('/resource/9574481b-f0c3-4d06-aac3-398554574a39/get_bc_record')
+            .done(
+                function(resp){
+                    $('#loading').hide();
+                    $('#bc_record').show();
+                    if(resp.verified){
+                        $('#check_verify').append('<div class="verified"></div>');
+                    }
+                    else{
+                        $('#check_verify').append('<div class="unverified"></div>');
+                        let $resend = $('<br><a class="btn" onclick="Resend();">Resend</a>');
+                        $('#check_verify').append($resend);
+                    }
+
+                    let $th1 = $('<th style="text-align: center; width: 30%">Time</th>');
+                    let $th2 = $('<th style="text-align: center; width: 70%">sha256</th>');
+                    $('#bc_thead').append($('<tr></tr>').append($th1, $th2));
+
+                    try{
+                        for(let i = 0; i < resp.record.length; i++){
+                            let $td1 = $('<td style="text-align:center">'+resp.record[i][0]+'</td>');
+                            let $td2 = $('<td style="text-align:center">'+resp.record[i][1]+'</td>');
+                            let $tr = $('<tr></tr>').append($td1, $td2);
+                            $('#bc_tbody').append($tr);
+                        }
+                    }
+                    catch(e){
+                        $('#bc_thead').empty();
+                        $('#bc_record').hide();
+                        $('#check_verify').empty();
+                        let $res = $('<div>Not available</div>');
+                        $('#check_verify').append($res);
+                        
+                    }
+                }
+            ).fail(
+                function(){
+                    $('#loading').hide();
+                    let $res = $('<div class="no-response"></div>');
+                    let $reload = $('<br><a class="btn" onclick="LoadBCRecord();">Reload</a>');
+                    $('#check_verify').append($res, $reload);
+                }
+            );
+        }
+
+        
+    </script>
+
+      
+
+  
+  <script>document.getElementsByTagName('html')[0].className += ' js';</script>
+<script type="text/javascript" src="/fanstatic/vendor/:version:2026-07-23T14:00:45.95/jquery.min.js"></script>
+<script type="text/javascript" src="/fanstatic/vendor/:version:2026-07-23T14:00:45.95/:bundle:jed.min.js;moment-with-locales.min.js;select2/select2.min.js;bootstrap/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/fanstatic/base/:version:2026-07-23T14:00:35.32/:bundle:plugins/jquery.inherit.min.js;plugins/jquery.proxy-all.min.js;plugins/jquery.url-helpers.min.js;plugins/jquery.date-helpers.min.js;plugins/jquery.slug.min.js;plugins/jquery.slug-preview.min.js;plugins/jquery.truncator.min.js;plugins/jquery.masonry.min.js;plugins/jquery.form-warning.min.js;sandbox.min.js;module.min.js;pubsub.min.js;client.min.js;notify.min.js;i18n.min.js;main.min.js;modules/select-switch.min.js;modules/slug-preview.min.js;modules/basic-form.min.js;modules/confirm-action.min.js;modules/api-info.min.js;modules/autocomplete.min.js;modules/custom-fields.min.js;modules/data-viewer.min.js;modules/table-selectable-rows.min.js;modules/resource-form.min.js;modules/resource-upload-field.min.js;modules/resource-reorder.min.js;modules/resource-view-reorder.min.js;modules/follow.min.js;modules/activity-stream.min.js;modules/dashboard.min.js;modules/resource-view-embed.min.js;view-filters.min.js;modules/resource-view-filters-form.min.js;modules/resource-view-filters.min.js;modules/table-toggle-more.min.js;modules/dataset-visibility.min.js;modules/media-grid.min.js;modules/image-upload.min.js"></script>
+<script type="text/javascript" src="/fanstatic/base/:version:2026-07-23T14:00:35.32/jadeLab.js"></script>
+<script type="text/javascript" src="/fanstatic/pages/:version:2019-12-06T21:21:29.29/:bundle:js/pages-editor.js;js/medium-editor.min.js"></script></body>
+</html>

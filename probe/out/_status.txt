@@ -1,0 +1,24 @@
+fmtqik_19900101.json 200 application/json;charset=UTF-8 1857
+fmtqik_19891201.json 200 application/json;charset=UTF-8 61
+fmtqik_19870101.json 200 application/json;charset=UTF-8 61
+fmtqik_19700101.json 200 application/json;charset=UTF-8 61
+mi5_19990101.json 200 text/html 752
+mi5_19980101.json 200 text/html 752
+mi5_19900101.json 200 text/html 752
+factbook_2026_2.01.html 200 text/html 11744
+factbook_2026_2.02.html 200 text/html 11229
+factbook_2026_2.03.html 200 text/html 30190
+factbook_2026_2.04.html 200 text/html 29935
+factbook_2026_2.05.html 200 text/html 3487
+factbook_2026_2.06.html 200 text/html 3772
+factbook_2026_index.html 200 text/html 4941
+factbook_2004_066-067.pdf 200 application/pdf 80533
+factbook_landing.html 200 text/html 752
+stats_index_en.html 200 text/html 752
+stats_index_zh.html 200 text/html 752
+wiki_en_TAIEX.txt 200 text/x-wiki; charset=UTF-8 7125
+wiki_zh_TAIEX.txt 404 text/html; charset=utf-8 3183
+nchc_dataset.html 200 text/html; charset=utf-8 40300
+nchc_resource.html 200 text/html; charset=utf-8 34854
+taiwanindex_home.html 200 text/html; charset=utf-8 326661
+yahoo_twii_max_1mo.json 200 application/json;charset=utf-8 35102
