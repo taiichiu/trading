@@ -6,7 +6,7 @@
     "first_date": "2021-01-22",
     "last_date": "2026-12-03",
     "count": 1474,
-    "last_updated": "2026-12-03 18:33 (TWT)"
+    "last_updated": "2026-12-04 09:33 (TWT)"
   },
   "data": [
     {
@@ -7371,13 +7371,13 @@
     },
     {
       "date": "2026-12-02",
-      "value": 36.6,
+      "value": 43.2,
       "rating": "fear"
     },
     {
       "date": "2026-12-03",
-      "value": 36.6,
-      "rating": "fear"
+      "value": 47.2,
+      "rating": "neutral"
     }
   ]
 }
