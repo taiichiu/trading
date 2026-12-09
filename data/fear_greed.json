@@ -4,9 +4,9 @@
     "url": "https://edition.cnn.com/markets/fear-and-greed",
     "scale": "0-100（0=極度恐懼，100=極度貪婪）",
     "first_date": "2021-01-22",
-    "last_date": "2026-12-08",
-    "count": 1477,
-    "last_updated": "2026-12-09 04:45 (TWT)"
+    "last_date": "2026-12-09",
+    "count": 1478,
+    "last_updated": "2026-12-10 07:38 (TWT)"
   },
   "data": [
     {
@@ -7391,7 +7391,12 @@
     },
     {
       "date": "2026-12-08",
-      "value": 30.6,
+      "value": 29.3,
+      "rating": "fear"
+    },
+    {
+      "date": "2026-12-09",
+      "value": 28.8,
       "rating": "fear"
     }
   ]
