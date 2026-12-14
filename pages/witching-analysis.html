@@ -40,6 +40,9 @@
   .note { margin-top: 1rem; font-size: 0.78rem; color: #475569; line-height: 1.7; }
   #lastUpdated { font-size: 0.75rem; color: #475569; margin-top: 1rem; }
   #filterCount { font-size: 0.78rem; color: #64748b; margin-left: 8px; }
+  tr.excluded td, tr.excluded td.up, tr.excluded td.down { color: #64748b; font-weight: 400; }
+  .row-tag { font-size: 0.66rem; margin-left: 6px; padding: 1px 6px; color: #94a3b8;
+    border: 0.5px solid #334155; border-radius: 3px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -81,13 +84,14 @@
   ※ 「大選年」＝美國/台灣總統大選年（年份 ÷ 4 餘 0，如 2016/2020/2024/2028）<br>
   ※ 「期中選舉年」＝美國期中選舉年（年份 ÷ 4 餘 2，如 2018/2022/2026/2030）<br>
   ※ 開盤/收盤時間可能不同，此處用當日最接近的交易資料<br>
-  ※ 統計範圍：自 1997 年起有完整資料的年份
+  ※ 統計範圍：自 1990 年起已走完 6月→9月 窗口的過去年份；今年是要預測的年份，只列出對照、不計入
 </div>
 <div id="lastUpdated"></div>
 
 <script>
 let allRows = [];
 let currentFilter = 'all';
+let lastYear;
 
 function classifyYear(y) {
   const m = y % 4;
@@ -123,21 +127,23 @@ async function init() {
   }
 
   const firstYear = +rawDaily[0].date.slice(0, 4);
-  const lastYear = +rawDaily[rawDaily.length - 1].date.slice(0, 4);
+  const lastDate = rawDaily[rawDaily.length - 1].date;
+  lastYear = +lastDate.slice(0, 4);
 
   for (let y = firstYear; y <= lastYear; y++) {
     const jun = thirdFridayISO(y, 6);
     const sep = thirdFridayISO(y, 9);
+    if (jun > lastDate) continue;  // June witching hasn't happened yet
     const junBar = tradingDayOnOrBefore(jun);
+    // Before September's witching day this is just the latest close so far.
     const sepBar = tradingDayOnOrBefore(sep);
-
     if (!junBar || !sepBar) continue;
-    if (junBar.date > jun || sepBar.date > sep) continue;
 
     const junOpen = junBar.open || junBar.close;
     const sepClose = sepBar.close;
     const change = sepClose - junOpen;
     const changePct = junOpen ? (change / junOpen * 100) : 0;
+    const complete = sep <= lastDate;
 
     allRows.push({
       year: y,
@@ -145,6 +151,9 @@ async function init() {
       junOpen, sepClose,
       change, changePct,
       isUp: change >= 0,
+      isCurrent: y === lastYear, complete,
+      // The statistics forecast this year, so only finished past years count.
+      counted: y !== lastYear && complete,
     });
   }
 
@@ -164,13 +173,12 @@ function bindFilters() {
 }
 
 function render() {
-  const rows = currentFilter === 'all'
-    ? allRows
-    : allRows.filter(r => r.yearType === currentFilter);
+  // This year is always listed for comparison; the filter picks the past years.
+  const rows = allRows.filter(r => r.isCurrent || currentFilter === 'all' || r.yearType === currentFilter);
+  const counted = rows.filter(r => r.counted);
 
-  // 篩選計數提示
   document.getElementById('filterCount').textContent =
-    `（顯示 ${rows.length} / ${allRows.length} 年）`;
+    `（統計 ${counted.length} 年；今年 ${lastYear} 只列出對照，不計入）`;
 
   // 渲染表格
   const tbody = document.getElementById('tableBody');
@@ -183,26 +191,27 @@ function render() {
         : r.yearType === 'midterm'
         ? '<span class="badge-yr midterm">期中</span>'
         : '';
+      const tag = r.counted ? '' : `<span class="row-tag">${r.isCurrent ? '今年・不計入' : '未走完・不計入'}</span>`;
       return `
-        <tr>
-          <td><strong>${r.year}</strong>${badge}</td>
+        <tr class="${r.counted ? '' : 'excluded'}">
+          <td><strong>${r.year}</strong>${badge}${tag}</td>
           <td>${r.junOpen.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
           <td>${r.sepClose.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
           <td class="${r.isUp ? 'up' : 'down'}">${r.isUp ? '+' : ''}${r.change.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
           <td class="${r.isUp ? 'up' : 'down'}">${r.isUp ? '+' : ''}${r.changePct.toFixed(2)}%</td>
-          <td>${r.isUp ? '📈 上漲' : '📉 下跌'}</td>
+          <td>${!r.complete ? '進行中' : r.isUp ? '📈 上漲' : '📉 下跌'}</td>
         </tr>
       `;
     }).join('');
   }
 
-  // 統計
-  const upCount = rows.filter(r => r.isUp).length;
-  const downCount = rows.filter(r => !r.isUp).length;
-  const upPct = rows.length ? (upCount / rows.length * 100) : 0;
-  const downPct = rows.length ? (downCount / rows.length * 100) : 0;
-  const avgChange = rows.length ? rows.reduce((s, r) => s + r.change, 0) / rows.length : 0;
-  const avgPct = rows.length ? rows.reduce((s, r) => s + r.changePct, 0) / rows.length : 0;
+  // 統計（只算已走完的過去年份）
+  const upCount = counted.filter(r => r.isUp).length;
+  const downCount = counted.length - upCount;
+  const upPct = counted.length ? (upCount / counted.length * 100) : 0;
+  const downPct = counted.length ? (downCount / counted.length * 100) : 0;
+  const avgChange = counted.length ? counted.reduce((s, r) => s + r.change, 0) / counted.length : 0;
+  const avgPct = counted.length ? counted.reduce((s, r) => s + r.changePct, 0) / counted.length : 0;
 
   document.getElementById('summary').innerHTML = `
     <div class="stat-box">

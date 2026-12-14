@@ -51,6 +51,10 @@
   tr:hover { background: rgba(59,130,246,0.05); }
   .up { color: #ef4444; font-weight: 600; }
   .down { color: #10b981; font-weight: 600; }
+  .stat-caption { grid-column: 1 / -1; font-size: 0.78rem; color: #94a3b8; }
+  tr.excluded td, tr.excluded td.up, tr.excluded td.down { color: #64748b; font-weight: 400; }
+  .row-tag { font-size: 0.68rem; margin-left: 6px; padding: 0 4px; color: #94a3b8;
+    border: 0.5px solid #334155; border-radius: 3px; white-space: nowrap; }
 
   .note { margin-top: 1rem; font-size: 0.78rem; color: #475569; line-height: 1.7; }
   #lastUpdated { font-size: 0.75rem; color: #475569; margin-top: 1rem; }
@@ -124,8 +128,8 @@
       <option value="all">所有年份</option>
       <option value="10">近10年</option>
       <option value="5">近5年</option>
-      <option value="midterm">期中選舉年 (2014/18/22/26)</option>
-      <option value="election">大選年 (2016/20/24/28)</option>
+      <option value="midterm">期中選舉年 (每4年，如2018/2022)</option>
+      <option value="election">大選年 (每4年，如2020/2024)</option>
       <option value="digit">同尾數年</option>
     </select>
   </div>
@@ -300,6 +304,18 @@ function bindEventControls() {
   });
 }
 
+// The statistics forecast the latest year in the data (lastYear), so that year is
+// always drawn for comparison but never counted; the filters pick the past years.
+function inYearFilter(year, filter) {
+  if (year === lastYear) return true;
+  if (filter === '10') return year >= lastYear - 10;
+  if (filter === '5') return year >= lastYear - 5;
+  if (filter === 'midterm') return year % 4 === 2;
+  if (filter === 'election') return year % 4 === 0;
+  if (filter === 'digit') return year % 10 === lastYear % 10;
+  return true;
+}
+
 function getEventChartData() {
   const pattern = document.getElementById('patternSelect').value;
   const daysBefore = +document.getElementById('daysBefore').value;
@@ -308,6 +324,7 @@ function getEventChartData() {
 
   const baseDates = patterns[pattern].dates || [];
   if (!baseDates.length) return { series: [], xLabels: [], rows: [] };
+  const lastDate = allDaily[allDaily.length - 1].date;
 
   const dayMap = new Map();
   const dateIndexMap = new Map();
@@ -323,14 +340,10 @@ function getEventChartData() {
     const baseTs = Date.parse(baseDate);
     const year = +baseDate.slice(0, 4);
 
-    if (yearRange === '10' && year < lastYear - 9) continue;
-    if (yearRange === '5' && year < lastYear - 4) continue;
-    if (yearRange === 'midterm' && ![2014, 2018, 2022, 2026].includes(year)) continue;
-    if (yearRange === 'election' && ![2016, 2020, 2024, 2028].includes(year)) continue;
-    if (yearRange === 'digit') {
-      const currentDigit = lastYear % 10;
-      if (year % 10 !== currentDigit) continue;
-    }
+    // An event after the last data day hasn't happened: don't let the holiday
+    // look-back below mistake an earlier trading day for it.
+    if (baseDate > lastDate) continue;
+    if (!inYearFilter(year, yearRange)) continue;
 
     // 找到基準交易日（節日當天或前一個交易日）
     let realBaseDate = null;
@@ -367,11 +380,16 @@ function getEventChartData() {
 
     const change = windowClose - basePrice;
     const changePct = (change / basePrice * 100).toFixed(2);
+    // A past window can still be running right after New Year (a December event
+    // checked in January): draw it, but count only finished past windows.
+    const complete = lastPoint.offset === daysAfter;
     rows.push({
       year, windowOpen: basePrice, windowClose, change, changePct,
       high: windowHigh === -Infinity ? null : windowHigh,
       low: windowLow === Infinity ? null : windowLow,
       isUp: change >= 0,
+      isCurrent: year === lastYear, complete,
+      counted: year !== lastYear && complete,
     });
 
     if (!seriesMap.has(year)) seriesMap.set(year, new Array(daysBefore + daysAfter + 1));
@@ -387,10 +405,11 @@ function getEventChartData() {
   for (let i = -daysBefore; i <= daysAfter; i++) xLabels.push(i === 0 ? '0' : (i < 0 ? i : '+' + i));
 
   const series = Array.from(seriesMap.entries()).map(([year, data], idx) => ({
-    name: String(year), type: 'line', data, smooth: false, connectNulls: true,
-    symbol: 'circle', symbolSize: 3,
-    lineStyle: { color: COLORS[idx % COLORS.length], width: 1.5 },
+    name: year === lastYear ? `${year}(今年)` : String(year), type: 'line', data, smooth: false, connectNulls: true,
+    symbol: 'circle', symbolSize: year === lastYear ? 5 : 3,
+    lineStyle: { color: COLORS[idx % COLORS.length], width: year === lastYear ? 3 : 1.5 },
     itemStyle: { color: COLORS[idx % COLORS.length] },
+    z: year === lastYear ? 3 : 2,
   }));
 
   if (series.length > 0) {
@@ -436,14 +455,21 @@ function renderEventMode() {
   document.getElementById('stats').style.display = 'grid';
   document.getElementById('eventTable').style.display = 'table';
 
-  if (rows.length > 0) {
-    const upCount = rows.filter(r => r.isUp).length;
-    const downCount = rows.length - upCount;
-    const upRate = (upCount / rows.length * 100).toFixed(1);
-    const avgChange = (rows.reduce((s, r) => s + r.change, 0) / rows.length).toFixed(0);
-    const avgPct = (rows.reduce((s, r) => s + parseFloat(r.changePct), 0) / rows.length).toFixed(2);
+  const counted = rows.filter(r => r.counted);
+  const years = counted.map(r => r.year);
+  const sampleYears = years.length <= 12 ? years.join('、') : `${years[0]}–${years[years.length - 1]}`;
+  const currentNote = rows.some(r => r.isCurrent)
+    ? `；今年 ${lastYear} 只畫線對照，不計入` : `；今年 ${lastYear} 的事件尚未發生`;
+  const caption = `<div class="stat-caption">統計樣本 ${years.length} 年：${sampleYears || '—'}${currentNote}</div>`;
 
-    document.getElementById('stats').innerHTML = `
+  if (counted.length > 0) {
+    const upCount = counted.filter(r => r.isUp).length;
+    const downCount = counted.length - upCount;
+    const upRate = (upCount / counted.length * 100).toFixed(1);
+    const avgChange = (counted.reduce((s, r) => s + r.change, 0) / counted.length).toFixed(0);
+    const avgPct = (counted.reduce((s, r) => s + parseFloat(r.changePct), 0) / counted.length).toFixed(2);
+
+    document.getElementById('stats').innerHTML = caption + `
       <div class="stat-box">
         <div class="stat-label">上漲次數 / 勝率</div>
         <div class="stat-value" style="color:#ef4444;">${upCount} / ${upRate}%</div>
@@ -462,20 +488,21 @@ function renderEventMode() {
       </div>
     `;
   } else {
-    document.getElementById('stats').innerHTML = '';
+    document.getElementById('stats').innerHTML = caption;
   }
 
   const tbody = document.getElementById('tableBody');
   tbody.innerHTML = rows.map(r => `
-    <tr>
-      <td><strong>${r.year}</strong></td>
+    <tr class="${r.counted ? '' : 'excluded'}">
+      <td><strong>${r.year}</strong>${r.counted ? '' :
+        `<span class="row-tag">${r.isCurrent ? '今年・不計入' : '窗口未走完・不計入'}</span>`}</td>
       <td>${r.windowOpen.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
       <td>${r.windowClose.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
       <td class="${r.isUp ? 'up' : 'down'}">${r.isUp ? '+' : ''}${r.change.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
       <td class="${r.isUp ? 'up' : 'down'}">${r.isUp ? '+' : ''}${r.changePct}%</td>
       <td>${r.high?.toLocaleString(undefined, { maximumFractionDigits: 0 }) || '—'}</td>
       <td>${r.low?.toLocaleString(undefined, { maximumFractionDigits: 0 }) || '—'}</td>
-      <td>${r.isUp ? '📈 上漲' : '📉 下跌'}</td>
+      <td>${!r.complete ? '進行中' : r.isUp ? '📈 上漲' : '📉 下跌'}</td>
     </tr>
   `).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">無符合資料</td></tr>';
 
@@ -485,6 +512,7 @@ function renderEventMode() {
     ※ 節日遇假日／非交易日時，自動往前找最近一個交易日作為基準<br>
     ※ 前/後天數為「交易日」數，非日曆天數，故不受週末／連假影響，兩端資料完整對齊<br>
     ※ 若某年線條較短，代表該年在資料集邊界（最早年份回溯不足，或事件尚未走完所選交易日數）<br>
+    ※ 統計只算已走完窗口的過去年份；今年（${lastYear}）是要預測的年份，只畫粗線對照、不計入。「近10年」＝今年之前的 10 年<br>
     ※ 資料範圍：TAIEX ${firstYear}-${lastYear}
   `;
 }
