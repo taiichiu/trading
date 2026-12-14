@@ -10,6 +10,10 @@ Each stored point is one US trading day's closing reading:
   - any other stamp is a live reading -> kept only if the New York session
     had already closed (>= 16:00 ET), dated by the New York date
 Weekend-dated points are dropped.
+
+Dates before RELIABLE_FROM are filled from data/fear_greed_history.json (2011
+onward, community archives; see scripts/collect_fear_greed_history.py) and
+carry "src": "archive" so the site can say so.
 """
 
 import json
@@ -22,6 +26,8 @@ from zoneinfo import ZoneInfo
 
 URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata/{start}"
 OUT_PATH = "data/fear_greed.json"
+# Readings before RELIABLE_FROM come from community archives of CNN's old page.
+ARCHIVE_PATH = "data/fear_greed_history.json"
 # CNN answers HTTP 500 for start dates before ~2020-09-19, and what it serves
 # before 2021-01-22 is placeholder data: flat 50.0 blocks (2020-09-21..10-23,
 # 2020-11-04..2021-01-21) around an implausible week of 0.3-3.6. Keep only
@@ -96,6 +102,14 @@ def load_existing():
         return {row["date"]: row for row in json.load(f).get("data", [])}
 
 
+def load_archive():
+    """Pre-2021 community archive (scripts/collect_fear_greed_history.py), rows flagged src=archive."""
+    if not os.path.exists(ARCHIVE_PATH):
+        return {}
+    with open(ARCHIVE_PATH, encoding="utf-8") as f:
+        return {r["date"]: {**r, "src": "archive"} for r in json.load(f).get("data", [])}
+
+
 def main():
     existing = load_existing()
     incremental = "--incremental" in sys.argv and bool(existing)
@@ -121,16 +135,26 @@ def main():
 
     if not fetched:
         # Keep whatever we already have; a CNN hiccup must not fail the daily data job.
-        print("WARNING: no Fear & Greed data fetched; leaving existing file unchanged.")
-        return
+        print("WARNING: no Fear & Greed data fetched; keeping existing CNN rows.")
+        fetched = {}
 
-    merged = {d: r for d, r in {**existing, **fetched}.items() if d >= RELIABLE_FROM}
+    merged = {d: r for d, r in {**existing, **fetched}.items()
+              if d >= RELIABLE_FROM and r.get("src") != "archive"}
+    if not merged:
+        print("WARNING: no CNN rows at all; leaving existing file unchanged.")
+        return
+    archive = load_archive()
+    merged.update({d: r for d, r in archive.items() if d < RELIABLE_FROM})
     rows = [merged[d] for d in sorted(merged)]
     out = {
         "meta": {
             "source": "CNN Business Fear & Greed Index",
             "url": "https://edition.cnn.com/markets/fear-and-greed",
             "scale": "0-100（0=極度恐懼，100=極度貪婪）",
+            "cnn_from": RELIABLE_FROM,
+            "archive": ({"file": ARCHIVE_PATH, "first_date": min(archive), "count": len(archive),
+                         "note": "2021-01-22 以前為社群存檔（src=archive），非 CNN 官方端點"}
+                        if archive else None),
             "first_date": rows[0]["date"],
             "last_date": rows[-1]["date"],
             "count": len(rows),

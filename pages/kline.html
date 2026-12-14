@@ -30,9 +30,11 @@
   button.yearmark-btn.active { background: rgba(168,85,247,0.12); color: #c084fc; border-color: #a855f7; }
   button:hover:not(.active) { border-color: #64748b; color: #e2e8f0; }
   #chart { width: 100%; height: 560px; }
+  #chart.with-fg { height: 720px; }
   @media (max-width: 640px) {
     body { padding: 1rem 0.75rem; }
     #chart { height: 440px; }
+    #chart.with-fg { height: 600px; }
   }
   .note { margin-top: 1.25rem; font-size: 0.78rem; color: #475569; line-height: 1.8; }
   #lastUpdated { font-size: 0.75rem; color: #475569; margin-top: 0.5rem; }
@@ -153,8 +155,11 @@
   <br>
   <span style="color:#22d3ee;">⓶ 恐懼貪婪指數</span>＝CNN Fear &amp; Greed Index（美股市場情緒，0 極度恐懼～100 極度貪婪，≤25／≥75 為極端區）。
   每根K棒對齊「前一個美股交易日收盤值」，即台股收盤當下已知的數值；週K／月K取該期最後一個交易日。
-  資料由 GitHub Actions 每日更新至 <code style="color:#94a3b8">data/fear_greed.json</code>。
-  開啟後，<span style="color:#60a5fa;">藍色區塊／▲恐</span>＝極度恐懼期間與起點，<span style="color:#f97316;">橙色區塊／▼貪</span>＝極度貪婪期間與起點；圖下方表格統計每次起點之後的台股報酬。
+  開啟後在K線與成交量之間多一個獨立面板；<span style="color:#60a5fa;">藍色區塊／▲恐</span>＝極度恐懼期間與起點，<span style="color:#f97316;">橙色區塊／▼貪</span>＝極度貪婪期間與起點；圖下方表格統計每次起點之後的台股報酬。
+  <br>
+  資料：2021/1/22 起為 CNN 官方端點，由 GitHub Actions 每日更新至 <code style="color:#94a3b8">data/fear_greed.json</code>；
+  2011–2021/1 為社群存檔（CNN 從未公開歷史檔，來源見 <code style="color:#94a3b8">data/fear_greed_history.json</code>），
+  與 archive.org 保存的 CNN 網頁快照相關係數 0.92、平均差約 5 點，屬近似值。CNN 指數本身從 2011 年開始，更早沒有資料。
 </div>
 <div id="lastUpdated"></div>
 
@@ -178,6 +183,7 @@ const FG_FEAR_MAX = 25, FG_GREED_MIN = 75;
 // the same episode, so one panic isn't counted (and its returns weighted) many times.
 const FG_EPISODE_GAP = 10;
 const FG_HORIZONS = [20, 60, 120];  // trading days after entry
+let FG_CNN_FROM = '2021-01-22';     // earlier rows are community archives (src=archive)
 let fg = null;   // { aligned, eps, base } computed once from daily bars
 
 let chart, rawDaily = [], buffettData = null, fearGreedData = null, celestial = null;
@@ -289,6 +295,7 @@ async function init() {
     fgBtn.disabled = true;
     fgBtn.title = '恐懼貪婪指數資料尚未產生（等 GitHub Actions 每日更新）';
   } else {
+    if (fearGreedData.meta && fearGreedData.meta.cnn_from) FG_CNN_FROM = fearGreedData.meta.cnn_from;
     fg = computeFearGreedEpisodes();
     renderFearGreedStats();
   }
@@ -652,7 +659,7 @@ function renderFearGreedStats() {
 
   const first = fg.aligned.find(p => p);
   document.getElementById('fgCaption').innerHTML =
-    `期間 ${first ? first.date : '—'} 起（CNN 公開資料的起點），以台股收盤價計算平均報酬與上漲比例。` +
+    `期間 ${first ? first.date : '—'} 起（${FG_CNN_FROM} 以前為社群存檔，之後為 CNN 官方資料），以台股收盤價計算平均報酬與上漲比例。` +
     `離開極端區不到 ${FG_EPISODE_GAP} 個交易日又回來，算同一次事件；後續天數還沒走完的事件標「未滿」，不計入平均。` +
     `跟「任意一天買進」比，才看得出訊號有沒有用。`;
 
@@ -662,7 +669,8 @@ function renderFearGreedStats() {
     fg.eps.slice().reverse().map(e => {
       const s = rawDaily[e.start].date, t = rawDaily[e.end].date;
       const tag = e.kind === 'fear' ? '<span class="tag-fear">▲ 恐懼</span>' : '<span class="tag-greed">▼ 貪婪</span>';
-      return `<tr class="ev" data-start="${e.start}" data-end="${e.end}"><td>${tag} ${s}<small>至 ${t}</small></td>` +
+      const src = e.peak.src === 'archive' ? '・存檔' : '';
+      return `<tr class="ev" data-start="${e.start}" data-end="${e.end}"><td>${tag} ${s}<small>至 ${t}${src}</small></td>` +
         `<td>${e.peak.value}</td>${e.ret.map(r => `<td>${pct(r)}</td>`).join('')}</tr>`;
     }).join('');
 
@@ -829,7 +837,7 @@ function renderChart() {
   const fgStartsAt = new Map();   // bar index -> episodes starting in it (tooltip)
   if (overlayFearGreed && fg) {
     const map = dailyToBarIndex(series);
-    const off = priceRange * 0.035;
+    const off = 0.03;   // marker distance from the bar, as a fraction of its price
     for (const e of fg.eps) {
       const a = map[e.start], b = map[e.end];
       const fear = e.kind === 'fear';
@@ -839,7 +847,7 @@ function renderChart() {
       ]);
       const bar = series[a];
       fgMarkers.push({
-        value: [dates[a], fear ? bar.low - off : bar.high + off],
+        value: [dates[a], fear ? bar.low * (1 - off) : bar.high * (1 + off)],
         symbolRotate: fear ? 0 : 180,
         itemStyle: { color: fear ? FG_FEAR_COLOR : FG_GREED_COLOR },
         label: { show: true, formatter: fear ? '恐' : '貪', position: fear ? 'bottom' : 'top',
@@ -851,21 +859,32 @@ function renderChart() {
   }
   const fgSeriesIndex = 2 + (overlayBuffett ? 1 : 0);
 
-  // Each active overlay gets its own right-side axis, stacked outward.
-  const rightAxes = [];
-  if (overlayBuffett) rightAxes.push('buffett');
-  if (overlayFearGreed) rightAxes.push('feargreed');
-  const axisGap = narrow ? 40 : 48;
-  const gridRight = 16 + axisGap * rightAxes.length;
-  const axisOffset = key => Math.max(0, rightAxes.indexOf(key)) * axisGap;
+  // Buffett shares the price panel (right axis). Fear & Greed gets its own
+  // panel between price and volume so the two don't overlap.
+  const gridRight = 16 + (overlayBuffett ? (narrow ? 40 : 48) : 0);
+  const gridLeft = narrow ? 56 : 72;
+  const chartEl = document.getElementById('chart');
+  if (chartEl.classList.contains('with-fg') !== overlayFearGreed) {
+    chartEl.classList.toggle('with-fg', overlayFearGreed);
+    chart.resize();
+  }
+  const layout = overlayFearGreed
+    ? { price: { top: 30, height: '50%' }, fg: { top: '62%', height: '17%' }, vol: { top: '83%', height: '9%' } }
+    : { price: { top: 30, height: '62%' }, vol: { top: '76%', height: '14%' } };
+  const zoomAxes = overlayFearGreed ? [0, 1, 2] : [0, 1];
+  const yearMarkArea = buildYearMarkArea(dates);
+  const priceMarkArea = fgZoneAreas.length
+    ? { silent: true, data: [...(yearMarkArea ? yearMarkArea.data : []), ...fgZoneAreas] }
+    : yearMarkArea;
 
   chart.setOption({
     backgroundColor: 'transparent',
     animation: false,
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
     grid: [
-      { left: narrow ? 56 : 72, right: gridRight, top: 30, height: '62%' },
-      { left: narrow ? 56 : 72, right: gridRight, top: '76%', height: '14%' }
+      { left: gridLeft, right: gridRight, ...layout.price },
+      { left: gridLeft, right: gridRight, ...layout.vol },
+      ...(overlayFearGreed ? [{ left: gridLeft, right: gridRight, ...layout.fg }] : []),
     ],
     xAxis: [
       {
@@ -881,7 +900,15 @@ function renderChart() {
         axisLabel: { show: false },
         axisTick: { show: false },
         splitLine: { show: false }
-      }
+      },
+      ...(overlayFearGreed ? [{
+        type: 'category', gridIndex: 2, data: dates, boundaryGap: true,
+        axisLine: { lineStyle: { color: lc } },
+        axisLabel: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisPointer: { label: { show: false } },
+      }] : []),
     ],
     yAxis: [
       {
@@ -903,7 +930,7 @@ function renderChart() {
       },
       // [2] Buffett indicator (right-side %, on main grid)
       {
-        scale: true, gridIndex: 0, position: 'right', offset: axisOffset('buffett'),
+        scale: true, gridIndex: 0, position: 'right',
         name: overlayBuffett ? '巴菲特(%)' : '',
         nameTextStyle: { color: BUFFETT_COLOR, fontSize: 10 },
         axisLine: { show: overlayBuffett, lineStyle: { color: BUFFETT_COLOR } },
@@ -912,25 +939,23 @@ function renderChart() {
           formatter: '{value}%' },
         splitLine: { show: false },
       },
-      // [3] CNN Fear & Greed (right-side 0-100, on main grid)
-      {
-        gridIndex: 0, position: 'right', offset: axisOffset('feargreed'),
-        min: 0, max: 100, interval: 25,
-        name: overlayFearGreed ? '恐懼貪婪' : '',
-        nameTextStyle: { color: FEARGREED_COLOR, fontSize: 10, align: 'left' },
-        axisLine: { show: overlayFearGreed, lineStyle: { color: FEARGREED_COLOR } },
-        axisTick: { show: overlayFearGreed },
-        axisLabel: { show: overlayFearGreed, color: FEARGREED_COLOR, fontSize: 10 },
+      // [3] CNN Fear & Greed (0-100, own panel = grid 2)
+      ...(overlayFearGreed ? [{
+        gridIndex: 2, min: 0, max: 100, interval: 25,
+        name: '恐懼貪婪', nameGap: 8,
+        nameTextStyle: { color: FEARGREED_COLOR, fontSize: 10, align: 'right' },
+        axisLine: { show: true, lineStyle: { color: lc } },
+        axisLabel: { color: tc, fontSize: 9, formatter: v => (v % 50 === 25 ? v : '') },
         splitLine: { show: false },
-      }
+      }] : []),
     ],
     dataZoom: [
       {
-        type: 'inside', xAxisIndex: [0, 1],
+        type: 'inside', xAxisIndex: zoomAxes,
         start: zoom.start, end: zoom.end, zoomOnMouseWheel: true
       },
       {
-        type: 'slider', xAxisIndex: [0, 1],
+        type: 'slider', xAxisIndex: zoomAxes,
         bottom: 0, height: 18,
         start: zoom.start, end: zoom.end,
         textStyle: { color: tc, fontSize: 10 },
@@ -945,8 +970,9 @@ function renderChart() {
       backgroundColor: '#1a2233', borderColor: '#334155',
       textStyle: { color: '#e2e8f0', fontSize: 12 },
       formatter: params => {
-        if (!params || !params.length) return '';
-        const i = params[0].dataIndex;
+        const p0 = (params || []).find(p => p.seriesType !== 'scatter');
+        if (!p0) return '';
+        const i = p0.dataIndex;
         const d = series[i];
         if (!d) return '';
         const chg = d.close - d.open;
@@ -980,7 +1006,7 @@ function renderChart() {
           const fg = fgAligned[i];
           extra += `<br/><span style="color:${FEARGREED_COLOR}">恐懼貪婪</span> ` +
             `<b style="color:${FEARGREED_COLOR}">${fg.value}</b> ${FG_RATING_ZH[fg.rating] || fg.rating || ''} ` +
-            `<span style="color:${tc};font-size:10px">(美股 ${fg.date} 收盤)</span>`;
+            `<span style="color:${tc};font-size:10px">(美股 ${fg.date} 收盤${fg.src === 'archive' ? '，社群存檔' : ''})</span>`;
         }
         for (const e of (fgStartsAt.get(i) || [])) {
           const fear = e.kind === 'fear';
@@ -1015,7 +1041,7 @@ function renderChart() {
         },
         markPoint: buildCelestialMarkPoint(dates, candles),
         markLine: buildCalendarMarkLine(dates),
-        markArea: buildYearMarkArea(dates),
+        markArea: priceMarkArea,
       },
       {
         name: '成交量', type: 'bar',
@@ -1038,6 +1064,7 @@ function renderChart() {
       ...(overlayFearGreed ? [{
         name: '恐懼貪婪指數',
         type: 'line',
+        xAxisIndex: 2,
         yAxisIndex: 3,
         data: fgAligned.map(p => (p ? p.value : null)),
         showSymbol: false,
@@ -1047,11 +1074,11 @@ function renderChart() {
         markArea: { silent: true, data: fgZoneAreas },
         markLine: {
           silent: true, symbol: 'none',
-          lineStyle: { color: FEARGREED_COLOR, type: 'dashed', width: 1, opacity: 0.4 },
-          label: { color: FEARGREED_COLOR, fontSize: 10, position: 'insideStartTop' },
+          lineStyle: { color: '#475569', type: 'dashed', width: 1 },
+          label: { show: !narrow, fontSize: 9, position: 'insideEndTop' },
           data: [
-            { yAxis: 25, label: { formatter: '25 極度恐懼' } },
-            { yAxis: 75, label: { formatter: '75 極度貪婪' } },
+            { yAxis: FG_FEAR_MAX, label: { formatter: '極度恐懼', color: FG_FEAR_COLOR } },
+            { yAxis: FG_GREED_MIN, label: { formatter: '極度貪婪', color: FG_GREED_COLOR } },
           ],
         },
       }, {
