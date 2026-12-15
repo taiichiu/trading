@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/fetch_data.py'
       - 'scripts/fetch_fear_greed.py'
+      - 'scripts/swing_strategy.py'
       - '.github/workflows/update_data.yml'
 
 concurrency:
@@ -39,11 +40,14 @@ jobs:
       - name: Update CNN Fear & Greed Index (backfills on first run)
         run: python scripts/fetch_fear_greed.py --incremental
 
+      - name: Update swing strategy signal
+        run: python scripts/swing_strategy.py
+
       - name: Commit and push if changed
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/indices.json
+          git add data/indices.json data/backtests/swing_strategy.json
           if [ -f data/fear_greed.json ]; then git add data/fear_greed.json; fi
           git diff --staged --quiet || git commit -m "chore: update indices data $(date +'%Y-%m-%d')"
           git push

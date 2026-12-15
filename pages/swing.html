@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五線趨勢波段｜市場韻腳資料庫</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+  nav { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  nav a { font-size: 0.85rem; color: #64748b; text-decoration: none; }
+  nav a:hover { color: #e2e8f0; }
+  nav span { color: #334155; }
+  h2 { font-size: 1.2rem; font-weight: 500; color: #f1f5f9; margin-bottom: 0.4rem; }
+  h3 { font-size: 0.95rem; font-weight: 500; color: #cbd5e1; margin: 2rem 0 0.75rem; }
+  .sub { font-size: 0.82rem; color: #64748b; margin-bottom: 1.5rem; }
+  .box { background: #1a2333; border: 0.5px solid #334155; border-radius: 8px; padding: 1rem 1.25rem; }
+  .signal { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; align-items: center; }
+  .pos-big { font-size: 3rem; font-weight: 600; color: #38bdf8; line-height: 1; }
+  .pos-label { font-size: 0.75rem; color: #64748b; margin-bottom: 0.4rem; }
+  .pos-meta { font-size: 0.8rem; color: #94a3b8; margin-top: 0.5rem; }
+  .bar { height: 8px; background: #0f172a; border-radius: 4px; margin-top: 0.75rem; overflow: hidden; }
+  .bar > div { height: 100%; background: #38bdf8; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: #1a2333; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 0.5px solid #334155; font-size: 0.85rem; }
+  th { font-weight: 600; color: #94a3b8; font-size: 0.78rem; }
+  td:first-child, th:first-child { text-align: left; }
+  .on { color: #ef4444; font-weight: 600; }
+  .off { color: #64748b; }
+  .up { color: #ef4444; } .down { color: #10b981; }
+  .rules { font-size: 0.85rem; line-height: 1.9; color: #cbd5e1; }
+  .rules b { color: #f1f5f9; }
+  .rules ol { padding-left: 1.3rem; }
+  .note { font-size: 0.78rem; color: #64748b; line-height: 1.8; }
+  .note li { margin-left: 1.2rem; }
+  #chart { width: 100%; height: 420px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .scroll { max-height: 360px; overflow-y: auto; }
+  .tag { font-size: 0.7rem; color: #94a3b8; border: 0.5px solid #334155; border-radius: 3px; padding: 1px 6px; margin-left: 6px; }
+  @media (max-width: 760px) { .signal, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="../index.html">← 首頁</a>
+  <span>/</span>
+  <span style="color:#94a3b8">五線趨勢波段</span>
+</nav>
+
+<h2>五線趨勢波段策略</h2>
+<p class="sub" id="sub">TAIEX 日線｜20/30/40/50/60 日均線集成｜分 5 段進出</p>
+
+<div class="box signal">
+  <div>
+    <div class="pos-label">今日目標部位</div>
+    <div class="pos-big" id="posBig">–</div>
+    <div class="bar"><div id="posBar" style="width:0"></div></div>
+    <div class="pos-meta" id="posMeta"></div>
+  </div>
+  <table>
+    <thead><tr><th>均線</th><th>MA 值</th><th>收盤距離</th><th>狀態</th><th>翻轉價</th><th>條件</th></tr></thead>
+    <tbody id="lines"></tbody>
+  </table>
+</div>
+
+<h3>規則</h3>
+<div class="box rules">
+  <ol>
+    <li>每天收盤後，看加權指數對 <b>20、30、40、50、60 日均線</b>的位置。</li>
+    <li>每條線各自是一個開關：<b>收盤 &gt; 均線 ×1.005 → 開</b>；<b>收盤 &lt; 均線 ×0.995 → 關</b>；在 ±0.5% 之間就維持原狀（防止來回洗）。</li>
+    <li><b>目標部位 = 開著的線數 × 20%</b>（0 / 20 / 40 / 60 / 80 / 100%）。</li>
+    <li>執行：台指期日盤 13:45 才收，比現貨 13:30 晚 15 分鐘 → 看到現貨收盤後，用<b>小台/微台</b>調到目標口數。只做多、不放空。</li>
+    <li>不需另設停損：跌破均線本身就是分批停損；五線全關時一定已經空手。</li>
+  </ol>
+</div>
+
+<h3>權益曲線（對數，起始 = 1，含期貨成本）</h3>
+<div class="box"><div id="chart"></div></div>
+
+<h3>績效（樣本內選規則、樣本外驗證）</h3>
+<div class="box"><table>
+  <thead><tr><th>期間</th><th>版本</th><th>年化</th><th>最大回撤</th><th>Sharpe</th><th>年化/回撤</th><th>平均持倉</th><th>年換手</th></tr></thead>
+  <tbody id="perf"></tbody>
+</table></div>
+
+<div class="grid2">
+  <div>
+    <h3>逐年報酬</h3>
+    <div class="box scroll"><table>
+      <thead><tr><th>年</th><th>策略</th><th>買進持有</th><th>平均持倉</th></tr></thead>
+      <tbody id="yearly"></tbody>
+    </table></div>
+  </div>
+  <div>
+    <h3>最近部位變動</h3>
+    <div class="box scroll"><table>
+      <thead><tr><th>日期</th><th>收盤</th><th>部位</th></tr></thead>
+      <tbody id="changes"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<h3>研究筆記</h3>
+<div class="box note">
+  <ul id="research"></ul>
+  <p style="margin-top:.75rem">跨市場驗證（NASDAQ 週線，4/6/8/10/12 週均線，同邏輯）：</p>
+  <ul id="nasdaq"></ul>
+  <p style="margin-top:.75rem">執行時點：<span id="openExec"></span></p>
+  <p style="margin-top:.75rem">注意事項：</p>
+  <ul id="caveats"></ul>
+</div>
+
+<p class="note" style="margin-top:1rem" id="gen"></p>
+
+<script>
+const pct = v => v == null ? '–' : (v > 0 ? '+' : '') + v + '%';
+const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+fetch('../data/backtests/swing_strategy.json?t=' + Date.now(), { cache: 'no-cache' })
+  .then(r => r.json()).then(d => {
+  const s = d.signal;
+  document.getElementById('posBig').textContent = s.position_pct + '%';
+  document.getElementById('posBar').style.width = s.position_pct + '%';
+  const diff = s.position_pct - s.prev_position_pct;
+  document.getElementById('posMeta').innerHTML =
+    `${s.date} 收盤 ${s.close.toLocaleString()}<br>` +
+    (diff === 0 ? '與前日相同，不動作' : `<b class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '加碼' : '減碼'} ${Math.abs(diff)}%</b>（前日 ${s.prev_position_pct}%）`);
+  document.getElementById('lines').innerHTML = s.lines.map(l => `<tr>
+    <td>MA${l.ma}</td><td>${l.value.toLocaleString()}</td>
+    <td class="${cls(l.distance_pct)}">${pct(l.distance_pct)}</td>
+    <td class="${l.on ? 'on' : 'off'}">${l.on ? '● 開' : '○ 關'}</td>
+    <td>${l.flip_price.toLocaleString()}</td><td style="color:#94a3b8">${l.flip_rule}</td></tr>`).join('');
+
+  const rows = [];
+  d.performance.forEach(p => {
+    [['策略（期貨成本 0.15%）', p.strategy_futures_cost], ['策略（ETF 成本 0.4%）', p.strategy_etf_cost], ['買進持有', p.buy_hold]]
+      .forEach(([n, x], i) => rows.push(`<tr${i === 0 ? ' style="border-top:1px solid #475569"' : ''}>
+        <td>${i === 0 ? p.period : ''}</td><td>${n}</td><td>${pct(x.cagr)}</td><td class="down">${x.mdd}%</td>
+        <td>${x.sharpe}</td><td>${x.mar ?? '–'}</td><td>${x.exposure}%</td><td>${x.turnover_per_year}x</td></tr>`));
+  });
+  document.getElementById('perf').innerHTML = rows.join('');
+
+  document.getElementById('yearly').innerHTML = d.yearly.slice().reverse().map(y => `<tr>
+    <td>${y.year}</td><td class="${cls(y.strategy)}">${pct(y.strategy)}</td>
+    <td class="${cls(y.buy_hold)}">${pct(y.buy_hold)}</td><td>${y.avg_exposure}%</td></tr>`).join('');
+  document.getElementById('changes').innerHTML = d.changes.slice().reverse().map(c => `<tr>
+    <td>${c.date}</td><td>${c.close.toLocaleString()}</td>
+    <td class="${c.to > c.from ? 'up' : 'down'}">${c.from}% → ${c.to}%</td></tr>`).join('');
+
+  document.getElementById('research').innerHTML = d.research.summary.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('nasdaq').innerHTML = d.research.nasdaq_cross_check.map(n =>
+    `<li>${n.period}：策略 年化 ${n.strategy.cagr}% / 回撤 ${n.strategy.mdd}% / Sharpe ${n.strategy.sharpe}　vs　買進持有 ${n.buy_hold.cagr}% / ${n.buy_hold.mdd}% / ${n.buy_hold.sharpe}</li>`).join('');
+  const oe = d.open_exec;
+  document.getElementById('openExec').textContent =
+    `1998 起，收盤執行 年化 ${oe.close_exec.cagr}% / 回撤 ${oe.close_exec.mdd}% / Sharpe ${oe.close_exec.sharpe}；隔日開盤執行 ${oe.next_open_exec.cagr}% / ${oe.next_open_exec.mdd}% / ${oe.next_open_exec.sharpe}。務必收盤前後執行。`;
+  document.getElementById('caveats').innerHTML = d.meta.caveats.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('gen').textContent = `計算時間 ${d.meta.generated}｜資料至 ${d.meta.data_last_date}`;
+
+  const chart = echarts.init(document.getElementById('chart'));
+  chart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: { trigger: 'axis', valueFormatter: v => typeof v === 'number' ? v.toFixed(2) : v },
+    legend: { textStyle: { color: '#94a3b8' }, top: 0 },
+    grid: [{ left: 50, right: 20, top: 30, height: '62%' }, { left: 50, right: 20, top: '78%', height: '14%' }],
+    xAxis: [{ type: 'category', data: d.curve.map(c => c.date), axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#64748b' } },
+            { type: 'category', gridIndex: 1, data: d.curve.map(c => c.date), axisLabel: { show: false } }],
+    yAxis: [{ type: 'log', axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#1e293b' } } },
+            { gridIndex: 1, min: 0, max: 1, axisLabel: { color: '#64748b', formatter: v => v * 100 + '%' }, splitLine: { show: false } }],
+    dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }],
+    series: [
+      { name: '五線波段', type: 'line', showSymbol: false, data: d.curve.map(c => c.strategy), lineStyle: { width: 1.5, color: '#38bdf8' } },
+      { name: '買進持有', type: 'line', showSymbol: false, data: d.curve.map(c => c.buy_hold), lineStyle: { width: 1, color: '#64748b' } },
+      { name: '部位', type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, data: d.curve.map(c => c.position),
+        lineStyle: { width: 0 }, areaStyle: { color: 'rgba(56,189,248,0.35)' } },
+    ],
+  });
+  addEventListener('resize', () => chart.resize());
+}).catch(e => { document.getElementById('sub').textContent = '載入失敗：' + e; });
+</script>
+</body>
+</html>
