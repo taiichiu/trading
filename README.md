@@ -36,6 +36,8 @@ index.html                         首頁
 pages/kline.html                    K線走勢頁（日/週/月K，含天體、節日、四巫日標記）
 pages/pattern-analyzer.html        規律分析儀表板（事件窗口／全年月度／十年週期三種模式）
 pages/witching-analysis.html       四巫日區間分析頁
+pages/swing.html                   五線趨勢波段策略（今日部位、翻轉價、回測）
+scripts/swing_strategy.py          波段策略計算＋回測 → data/backtests/swing_strategy.json（每日 workflow 自動執行）
 pages/celestial.html               天體位置頁
 pages/rhymes.html                  韻腳規則頁
 pages/risk.html                    風險管理頁
