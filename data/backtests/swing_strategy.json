@@ -2,7 +2,7 @@
  "meta": {
   "name": "五線趨勢波段 (5-MA Ensemble Trend Swing)",
   "market": "TAIEX 加權指數（可用台指期/小台/微台或 0050 執行）",
-  "generated": "2026-12-16 11:52 (TWT)",
+  "generated": "2026-12-17 03:04 (TWT)",
   "data_last_date": "2026-12-16",
   "params": {
    "mas": [
@@ -32,43 +32,43 @@
   "lines": [
    {
     "ma": 20,
-    "value": 38860.43,
+    "value": 38846.83,
     "on": false,
-    "flip_price": 39054.73,
+    "flip_price": 39041.06,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -5.69
+    "distance_pct": -5.66
    },
    {
     "ma": 30,
-    "value": 39840.33,
+    "value": 39831.26,
     "on": false,
-    "flip_price": 40039.53,
+    "flip_price": 40030.41,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -8.01
+    "distance_pct": -7.99
    },
    {
     "ma": 40,
-    "value": 41258.01,
+    "value": 41251.21,
     "on": false,
-    "flip_price": 41464.3,
+    "flip_price": 41457.47,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -11.17
+    "distance_pct": -11.16
    },
    {
     "ma": 50,
-    "value": 42722.95,
+    "value": 42717.5,
     "on": false,
-    "flip_price": 42936.56,
+    "flip_price": 42931.09,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -14.22
+    "distance_pct": -14.21
    },
    {
     "ma": 60,
-    "value": 43561.97,
+    "value": 43557.44,
     "on": false,
-    "flip_price": 43779.78,
+    "flip_price": 43775.22,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -15.87
+    "distance_pct": -15.86
    }
   ]
  },
@@ -214,7 +214,7 @@
      "sharpe": 0.75
     },
     "buy_hold": {
-     "cagr": 15.5,
+     "cagr": 15.6,
      "mdd": -35.7,
      "sharpe": 0.86
     }
