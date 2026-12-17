@@ -21,7 +21,7 @@ jobs:
         with: { python-version: '3.11' }
       - name: Probe response format and earliest availability
         run: |
-          for d in 20241216 20100104 20050103 20041015 20040102 20000104; do
+          for d in 20100104 20041015; do
             echo "=== $d"; python scripts/fetch_taiex_60m.py --probe $d || true; sleep 3
           done
 

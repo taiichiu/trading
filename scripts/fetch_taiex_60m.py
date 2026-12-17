@@ -1,4 +1,5 @@
-"""Build TAIEX 60-minute bars from TWSE 5-second index snapshots (MI_5MINS_INDEX).
+"""Build TAIEX 60-minute bars from TWSE MI_5MINS_INDEX (5-second snapshots; 1-minute before ~2010).
+Earliest available date: 2004-10-15.
 
 Bars per day (Taiwan time): 09:00-10:00, 10:00-11:00, 11:00-12:00, 12:00-13:00, 13:00-13:30.
 The 09:00:00 snapshot (pre-open reference) is ignored; 13:30:00 (close) is included.
@@ -58,10 +59,12 @@ def parse_bars(js, date_iso):
     if not rows:
         return None
     ti = next((i for i, f in enumerate(fields) if "時間" in f), 0)
-    vi = next((i for i, f in enumerate(fields) if "發行量加權股價指數" in f), 1)
+    vi = next((i for i, f in enumerate(fields) if "發行量加權股價指數" in f or f.strip() == "加權股價"), 1)
     bars = {}
     for row in rows:
         t = str(row[ti]).strip()[:8]
+        if len(t) == 5:  # 2004-10 ~ ~2010: one row per minute, "HH:MM"
+            t += ":00"
         v = to_num(row[vi])
         if v is None or len(t) < 8 or t == "09:00:00":
             continue
