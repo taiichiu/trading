@@ -1,0 +1,38 @@
+name: Publish 60m artifacts
+
+on:
+  push:
+    branches: [claude/taiex-60m]
+    paths: ['.github/publish-trigger']
+
+concurrency:
+  group: publish-60m
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read run id
+        id: rid
+        run: echo "id=$(sed -E 's/.*run_id=([0-9]+).*/\1/' .github/publish-trigger)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: taiex-60m-*
+          path: data/intraday
+          merge-multiple: true
+          run-id: ${{ steps.rid.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Commit
+        run: |
+          ls -la data/intraday
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/intraday
+          git diff --staged --quiet && exit 0
+          git commit -m "data: TAIEX 60m bars (published from run ${{ steps.rid.outputs.id }})"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
