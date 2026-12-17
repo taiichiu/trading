@@ -2,8 +2,8 @@
  "meta": {
   "name": "五線趨勢波段 (5-MA Ensemble Trend Swing)",
   "market": "TAIEX 加權指數（可用台指期/小台/微台或 0050 執行）",
-  "generated": "2026-12-17 03:04 (TWT)",
-  "data_last_date": "2026-12-16",
+  "generated": "2026-12-17 23:18 (TWT)",
+  "data_last_date": "2026-12-17",
   "params": {
    "mas": [
     20,
@@ -25,50 +25,50 @@
   ]
  },
  "signal": {
-  "date": "2026-12-16",
-  "close": 36647.51,
+  "date": "2026-12-17",
+  "close": 38267.23,
   "position_pct": 0,
   "prev_position_pct": 0,
   "lines": [
    {
     "ma": 20,
-    "value": 38846.83,
+    "value": 38849.79,
     "on": false,
-    "flip_price": 39041.06,
+    "flip_price": 39044.04,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -5.66
+    "distance_pct": -1.5
    },
    {
     "ma": 30,
-    "value": 39831.26,
+    "value": 39728.31,
     "on": false,
-    "flip_price": 40030.41,
+    "flip_price": 39926.95,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -7.99
+    "distance_pct": -3.68
    },
    {
     "ma": 40,
-    "value": 41251.21,
+    "value": 41056.04,
     "on": false,
-    "flip_price": 41457.47,
+    "flip_price": 41261.32,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -11.16
+    "distance_pct": -6.79
    },
    {
     "ma": 50,
-    "value": 42717.5,
+    "value": 42492.99,
     "on": false,
-    "flip_price": 42931.09,
+    "flip_price": 42705.45,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -14.21
+    "distance_pct": -9.94
    },
    {
     "ma": 60,
-    "value": 43557.44,
+    "value": 43427.41,
     "on": false,
-    "flip_price": 43775.22,
+    "flip_price": 43644.54,
     "flip_rule": "收盤站上此價 → 開",
-    "distance_pct": -15.86
+    "distance_pct": -11.88
    }
   ]
  },
@@ -94,7 +94,7 @@
     "years": 36.3
    },
    "buy_hold": {
-    "cagr": 5.9,
+    "cagr": 6.1,
     "mdd": -66.2,
     "sharpe": 0.37,
     "mar": 0.09,
@@ -154,10 +154,10 @@
     "years": 13.6
    },
    "buy_hold": {
-    "cagr": 12.2,
+    "cagr": 12.5,
     "mdd": -31.6,
-    "sharpe": 0.73,
-    "mar": 0.38,
+    "sharpe": 0.74,
+    "mar": 0.4,
     "exposure": 100,
     "turnover_per_year": 0.1,
     "years": 13.6
@@ -214,9 +214,9 @@
      "sharpe": 0.75
     },
     "buy_hold": {
-     "cagr": 15.6,
+     "cagr": 15.8,
      "mdd": -35.7,
-     "sharpe": 0.86
+     "sharpe": 0.87
     }
    }
   ]
@@ -435,7 +435,7 @@
   {
    "year": 2026,
    "strategy": 35.6,
-   "buy_hold": 26.5,
+   "buy_hold": 32.1,
    "avg_exposure": 72
   }
  ],
@@ -11809,7 +11809,7 @@
   {
    "date": "2026-12-18",
    "strategy": 28.2048,
-   "buy_hold": 8.0897,
+   "buy_hold": 8.4472,
    "position": 0.0
   }
  ]
