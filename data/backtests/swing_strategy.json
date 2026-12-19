@@ -2,7 +2,7 @@
  "meta": {
   "name": "五線趨勢波段 (5-MA Ensemble Trend Swing)",
   "market": "TAIEX 加權指數（可用台指期/小台/微台或 0050 執行）",
-  "generated": "2026-12-18 23:18 (TWT)",
+  "generated": "2026-12-19 22:29 (TWT)",
   "data_last_date": "2026-12-18",
   "params": {
    "mas": [
@@ -214,7 +214,7 @@
      "sharpe": 0.75
     },
     "buy_hold": {
-     "cagr": 16.0,
+     "cagr": 16.1,
      "mdd": -35.7,
      "sharpe": 0.88
     }
