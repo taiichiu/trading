@@ -11,9 +11,9 @@
       "note": "2021-01-22 以前為社群存檔（src=archive），非 CNN 官方端點"
     },
     "first_date": "2011-01-03",
-    "last_date": "2026-12-23",
-    "count": 4018,
-    "last_updated": "2026-12-23 23:56 (TWT)"
+    "last_date": "2026-12-24",
+    "count": 4019,
+    "last_updated": "2026-12-24 23:52 (TWT)"
   },
   "data": [
     {
@@ -22633,7 +22633,12 @@
     },
     {
       "date": "2026-12-23",
-      "value": 49.9,
+      "value": 51.7,
+      "rating": "neutral"
+    },
+    {
+      "date": "2026-12-24",
+      "value": 54.2,
       "rating": "neutral"
     }
   ]
