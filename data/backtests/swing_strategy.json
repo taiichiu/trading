@@ -2,7 +2,7 @@
  "meta": {
   "name": "五線趨勢波段 (5-MA Ensemble Trend Swing)",
   "market": "TAIEX 加權指數（可用台指期/小台/微台或 0050 執行）",
-  "generated": "2026-12-25 23:55 (TWT)",
+  "generated": "2026-12-26 23:09 (TWT)",
   "data_last_date": "2026-12-24",
   "params": {
    "mas": [
